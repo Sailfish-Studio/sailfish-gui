@@ -1,13 +1,23 @@
-import {
-    isUniversalHex,
-    separateUniversalHex
-} from '@microbit/microbit-universal-hex';
-import {WebUSB, DAPLink} from 'dapjs';
 import keyMirror from './key-mirror';
 
 import log from './log.js';
 
 import hexUrl from '../generated/microbit-hex-url.js';
+
+// @why dapjs 与 microbit-universal-hex 加起来约 80KB，只有用户真的去更新 micro:bit
+// 时才需要；拆成按需加载，不占首屏。
+const loadMicroBitDeps = async () => {
+    const [hexModule, dapModule] = await Promise.all([
+        import('@microbit/microbit-universal-hex'),
+        import('dapjs')
+    ]);
+    return {
+        isUniversalHex: hexModule.isUniversalHex,
+        separateUniversalHex: hexModule.separateUniversalHex,
+        WebUSB: dapModule.WebUSB,
+        DAPLink: dapModule.DAPLink
+    };
+};
 
 /**
  * @typedef {import('@microbit/microbit-universal-hex').IndividualHex} IndividualHex
@@ -75,6 +85,7 @@ const getHexVersion = hex => {
  * @throws {Error} If the hex file is not in universal format.
  */
 const getHexMap = async () => {
+    const {isUniversalHex, separateUniversalHex} = await loadMicroBitDeps();
     const response = await fetch(hexUrl);
     const hex = await response.text();
 
@@ -101,6 +112,7 @@ const getHexMap = async () => {
  * @throws {Error} If anything goes wrong while fetching the hex file or updating the micro:bit.
  */
 const updateMicroBit = async (device, progress) => {
+    const {WebUSB, DAPLink} = await loadMicroBitDeps();
     log.info(`Connecting to micro:bit`);
     const transport = new WebUSB(device);
     const target = new DAPLink(transport);

@@ -4,7 +4,8 @@ import bindAll from '../../lib/bind-all';
 import {FormattedMessage} from 'react-intl';
 
 import styles from './monitor.module.css';
-import {List} from 'react-virtualized';
+// @why react-virtualized 只在列表监视器里用到，按需加载（约 60KB）。
+const List = React.lazy(() => import('react-virtualized').then(module => ({default: module.List})));
 import {safeStringify} from '../../lib/tw-safe-stringify';
 
 class ListMonitorScroller extends React.Component {
@@ -84,7 +85,8 @@ class ListMonitorScroller extends React.Component {
         // Keep the active index in view if defined, else must be undefined for List component
         const scrollToIndex = activeIndex === null ? undefined : activeIndex; /* eslint-disable-line no-undefined */
         return (
-            <List
+            <React.Suspense fallback={null}>
+                <List
                 activeIndex={activeIndex}
                 activeValue={activeValue}
                 height={(height) - 42 /* Header/footer size, approx */}
@@ -94,8 +96,9 @@ class ListMonitorScroller extends React.Component {
                 rowRenderer={this.rowRenderer}
                 scrollToIndex={scrollToIndex} /* eslint-disable-line no-undefined */
                 values={values}
-                width={width}
-            />
+                    width={width}
+                />
+            </React.Suspense>
         );
     }
 }

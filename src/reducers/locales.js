@@ -1,13 +1,12 @@
 import {isRtl} from '@sailfish/i18n';
 import editorMessages from '@sailfish/i18n/locales/editor-msgs';
-import addAdditionalTranslations from '../lib/tw-translations/index.js';
+import {mergeAdditionalTranslations} from '../lib/tw-translations/index.js';
 
 import {LANGUAGE_KEY} from '../lib/detect-locale.js';
 
-addAdditionalTranslations(editorMessages);
-
 const UPDATE_LOCALES = '@sailfish/gui/locales/UPDATE_LOCALES';
 const SELECT_LOCALE = '@sailfish/gui/locales/SELECT_LOCALE';
+const ADD_LOCALE_TRANSLATIONS = '@sailfish/gui/locales/ADD_LOCALE_TRANSLATIONS';
 
 const initialState = {
     isRtl: false,
@@ -26,6 +25,19 @@ const reducer = function (state, action) {
             messagesByLocale: state.messagesByLocale,
             messages: state.messagesByLocale[action.locale]
         });
+    case ADD_LOCALE_TRANSLATIONS: {
+        if (state.locale !== action.locale) {
+            // The user switched again while the chunk was loading.
+            return state;
+        }
+        const messages = mergeAdditionalTranslations(state.messages, action.translations);
+        return Object.assign({}, state, {
+            isRtl: state.isRtl,
+            locale: state.locale,
+            messagesByLocale: Object.assign({}, state.messagesByLocale, {[action.locale]: messages}),
+            messages
+        });
+    }
     case UPDATE_LOCALES:
         return Object.assign({}, state, {
             isRtl: state.isRtl,
@@ -46,6 +58,14 @@ const selectLocale = function (locale) {
     return {
         type: SELECT_LOCALE,
         locale: locale
+    };
+};
+
+const addLocaleTranslations = function (locale, translations) {
+    return {
+        type: ADD_LOCALE_TRANSLATIONS,
+        locale: locale,
+        translations: translations
     };
 };
 
@@ -74,6 +94,7 @@ const initLocale = function (currentState, locale) {
 export {
     reducer as default,
     initialState as localesInitialState,
+    addLocaleTranslations,
     initLocale,
     selectLocale,
     setLocales
