@@ -33,7 +33,7 @@
     "@sailfish/i18n": "github:Sailfish-Studio/sailfish-i18n#master",
     "@sailfish/jszip": "github:Sailfish-Studio/sailfish-jszip#main",
     "@sailfish/nanolog": "github:Sailfish-Studio/sailfish-nanolog#main",
-    "@sailfish/paint": "github:Sailfish-Studio/sailfish-paint#master",
+    "@sailfish/paint": "github:Sailfish-Studio/sailfish-paint#8c6ef5b",
     "@sailfish/paper": "github:Sailfish-Studio/sailfish-paper#main",
     "@sailfish/render": "github:Sailfish-Studio/sailfish-render#master",
     "@sailfish/sb3fix": "github:Sailfish-Studio/sailfish-sb3fix#main",
