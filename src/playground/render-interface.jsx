@@ -81,7 +81,16 @@ if (AddonChannels.changeChannel) {
     });
 }
 
-runAddons();
+// @why 插件（addons）的模块解析和入口执行在首屏上是整段长任务，而绝大多数用户
+// 根本不会打开 Addons 菜单。等首屏渲染完成后的空闲时间再加载，首屏更快。
+const loadAddonsWhenIdle = () => {
+    if (typeof requestIdleCallback === 'function') {
+        requestIdleCallback(() => runAddons(), {timeout: 2000});
+    } else {
+        setTimeout(runAddons, 200);
+    }
+};
+loadAddonsWhenIdle();
 
 const Footer = () => (
     <footer className={styles.footer}>

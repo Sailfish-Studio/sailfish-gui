@@ -1,6 +1,6 @@
 import React from 'react';
 
-import locales from '@sailfish/i18n';
+import locales from '@sailfish/i18n/src/supported-locales.ts';
 import styles from './language-selector.module.css';
 
 // supported languages to exclude from the menu, but allow as a URL option

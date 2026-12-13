@@ -8,7 +8,7 @@ import localesReducer, {initLocale, localesInitialState} from '../reducers/local
 
 import {setPlayer, setFullScreen} from '../reducers/mode.js';
 
-import locales from '@sailfish/i18n';
+import locales from '@sailfish/i18n/src/supported-locales.ts';
 import {detectLocale} from './detect-locale';
 // @why 原函数内的同步 require 是历史懒加载写法；Vite 只认静态 import，
 // 提升到这里与 sync-require 插件的改写结果等价，功能不变。

@@ -1,4 +1,4 @@
-import {editorMessagesEn, loadEditorMessages} from '@sailfish/i18n';
+import {editorMessagesEn, loadEditorMessages} from '@sailfish/i18n/src/messages.ts';
 
 import {loadAdditionalTranslations, mergeAdditionalTranslations} from '../lib/tw-translations/index.js';
 

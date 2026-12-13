@@ -6,7 +6,7 @@ import injectIntl from '../../lib/inject-intl';
 import Box from '../box/box.jsx';
 import ActionMenu from '../action-menu/action-menu.jsx';
 import styles from './stage-selector.module.css';
-import {isRtl} from '@sailfish/i18n';
+import {isRtl} from '@sailfish/i18n/src/supported-locales.ts';
 
 import backdropIcon from '../action-menu/icon--backdrop.svg';
 import fileUploadIcon from '../action-menu/icon--file-upload.svg';

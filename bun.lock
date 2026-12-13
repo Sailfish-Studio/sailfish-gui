@@ -22,7 +22,6 @@
         "@sailfish/svg": "github:Sailfish-Studio/sailfish-svg#master",
         "@sailfish/vm": "github:Sailfish-Studio/sailfish-vm#master",
         "balance-text": "^3.3.1",
-        "bowser": "^2.15.1",
         "classnames": "^2.5.1",
         "computed-style-to-inline-style": "^3.0.0",
         "dapjs": "^2.3.0",
@@ -293,8 +292,6 @@
     "bcp-47": ["bcp-47@3.0.1", "http://mirrors.tencent.com/npm/bcp-47/-/bcp-47-3.0.1.tgz", { "dependencies": { "is-alphabetical": "^2.0.0", "is-alphanumerical": "^2.0.0", "is-decimal": "^2.0.0" } }, "sha512-yQfnwU37ZGoP8z+g4rKCp9JtsrFWlWxI3xJXo/M47HX5YBibBzFjlYUUho7gtaOdZ+mtEqEpbJbw68nI6WoKqA=="],
 
     "bcp-47-match": ["bcp-47-match@3.0.0", "http://mirrors.tencent.com/npm/bcp-47-match/-/bcp-47-match-3.0.0.tgz", {}, "sha512-uwPxc1+D4ARZZXFRL5PDUv4QwUXVTXM58FarV9lL0I1iOmSBqWEaRyjxYHtDAb5ine+cOmX2WxqJAz1JRQ8yyQ=="],
-
-    "bowser": ["bowser@2.15.1", "http://mirrors.tencent.com/npm/bowser/-/bowser-2.15.1.tgz", {}, "sha512-ma47ABeUiTsmG4McKDtGCgQSiTCatM97Mlbn13K42N1kPSFE14oN3WFMjtyL4KubhGvQTqYheKl4Qx2bJtMXLQ=="],
 
     "browserslist": ["browserslist@4.29.6", "http://mirrors.tencent.com/npm/browserslist/-/browserslist-4.29.6.tgz", { "dependencies": { "baseline-browser-mapping": "^2.11.37", "caniuse-lite": "^1.0.30001826", "electron-to-chromium": "^1.5.486", "node-releases": "^2.0.64", "update-browserslist-db": "^1.4.0" }, "bin": { "browserslist": "cli.js" } }, "sha512-CmVVIQ3RVc5HxYEc9X84GvxK/C8C1wH8TlKAiO7uTxF8PDwt7r8t9Qk3J9NkMOVzX5O/HbLv3yzxZg9HPrnI9w=="],
 

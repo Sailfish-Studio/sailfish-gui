@@ -42,7 +42,6 @@
     "@sailfish/svg": "github:Sailfish-Studio/sailfish-svg#master",
     "@sailfish/vm": "github:Sailfish-Studio/sailfish-vm#master",
     "balance-text": "^3.3.1",
-    "bowser": "^2.15.1",
     "classnames": "^2.5.1",
     "computed-style-to-inline-style": "^3.0.0",
     "dapjs": "^2.3.0",

@@ -3,7 +3,7 @@ import bindAll from '../../lib/bind-all';
 import React from 'react';
 import {FormattedMessage} from 'react-intl';
 import {connect} from 'react-redux';
-import locales from '@sailfish/i18n';
+import locales from '@sailfish/i18n/src/supported-locales.ts';
 
 import check from './check.svg';
 import {MenuItem, Submenu} from '../menu/menu.jsx';

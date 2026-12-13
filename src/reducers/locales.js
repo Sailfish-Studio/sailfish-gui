@@ -1,4 +1,4 @@
-import {isRtl} from '@sailfish/i18n';
+import {isRtl} from '@sailfish/i18n/src/supported-locales.ts';
 import {initialMessages} from '../lib/i18n-loader.js';
 
 import {LANGUAGE_KEY} from '../lib/detect-locale.js';

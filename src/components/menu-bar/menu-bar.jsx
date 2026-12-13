@@ -4,7 +4,7 @@ import {compose} from 'redux';
 import {defineMessages, FormattedMessage} from 'react-intl';
 import injectIntl from '../../lib/inject-intl';
 import bindAll from '../../lib/bind-all';
-import Bowser from 'bowser';
+import {isMac} from '../../lib/browser-info.ts';
 import React from 'react';
 
 import VM from '@sailfish/vm';
@@ -312,9 +312,7 @@ class MenuBar extends React.Component {
         };
     }
     handleKeyPress (event) {
-        const modifier = Bowser.getParser(window.navigator.userAgent).getOSName() === 'macOS' ?
-            event.metaKey :
-            event.ctrlKey;
+        const modifier = isMac() ? event.metaKey : event.ctrlKey;
         if (modifier) {
             if (event.key.toLowerCase() === 's') {
                 this.props.handleSaveProject();

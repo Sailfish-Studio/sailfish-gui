@@ -7,7 +7,7 @@ import SpriteInfo from '../../containers/sprite-info.jsx';
 import SpriteList from './sprite-list.jsx';
 import ActionMenu from '../action-menu/action-menu.jsx';
 import {STAGE_DISPLAY_SIZES} from '../../lib/layout-constants';
-import {isRtl} from '@sailfish/i18n';
+import {isRtl} from '@sailfish/i18n/src/supported-locales.ts';
 
 import styles from './sprite-selector.module.css';
 
