@@ -21,10 +21,12 @@ const defaultProject = translator => {
 
     const projectJson = projectData(translator);
     return [{
-        id: 0,
+        // @why storage 以字符串为 key 缓存内建资源（Map<string>）；这里用 '0' 而不是 0，
+        // 否则 load(Project, '0') 命中不了内建缓存，会退化到向 projectHost 发网络请求。
+        id: '0',
         assetType: 'Project',
         dataFormat: 'JSON',
-        data: JSON.stringify(projectJson)
+        data: encoder.encode(JSON.stringify(projectJson))
     }, {
         id: 'cd21514d0531fdffb22204e0ec5ed84a',
         assetType: 'ImageVector',

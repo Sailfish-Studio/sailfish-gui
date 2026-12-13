@@ -14,7 +14,7 @@ import surpriseIcon from '../components/action-menu/icon--surprise.svg';
 import searchIcon from '../components/action-menu/icon--search.svg';
 
 import RecordModal from './record-modal.jsx';
-import SoundEditor from './sound-editor.jsx';
+const SoundEditor = React.lazy(() => import('./sound-editor.jsx'));
 import SoundLibrary from './sound-library.jsx';
 import SoundEditorNotSupported from '../components/tw-sound-editor-not-supported/sound-editor-not-supported.jsx';
 
@@ -263,7 +263,9 @@ class SoundTab extends React.Component {
             >
                 {sprite.sounds && sprite.sounds[this.state.selectedSoundIndex] ? (
                     isSupported ? (
-                        <SoundEditor soundIndex={this.state.selectedSoundIndex} />
+                        <React.Suspense fallback={null}>
+                            <SoundEditor soundIndex={this.state.selectedSoundIndex} />
+                        </React.Suspense>
                     ) : (
                         <SoundEditorNotSupported />
                     )

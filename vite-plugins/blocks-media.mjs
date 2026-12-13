@@ -20,7 +20,14 @@ const MIME = {
 };
 
 export const blocksMedia = editorRoot => {
-    const blocksMediaDir = path.resolve(editorRoot, '../packages/sailfish-blocks/media');
+    // @why 独立仓库布局下 @sailfish/blocks 装在 node_modules 里；旧的
+    // `../packages/sailfish-blocks/media` 是 monorepo 时代的路径，已不存在，
+    // 保留它会让插件静默不命中 -> /static/blocks-media/* 全部 404 -> 积木碎图。
+    const candidates = [
+        path.resolve(editorRoot, 'node_modules/@sailfish/blocks/media'),
+        path.resolve(editorRoot, '../sailfish-blocks/media')
+    ];
+    const blocksMediaDir = candidates.find(candidate => fs.existsSync(candidate)) || candidates[0];
     const highContrastDir = path.resolve(
         editorRoot,
         'src/lib/themes/blocks/high-contrast-media/blocks-media'
@@ -78,6 +85,7 @@ export const blocksMedia = editorRoot => {
             }
             const target = path.join(outDir, 'static', 'blocks-media');
             if (!fs.existsSync(blocksMediaDir)) {
+                this.warn(`blocks media directory not found: ${blocksMediaDir}`);
                 return;
             }
             for (const theme of ['default', 'high-contrast']) {

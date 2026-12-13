@@ -22,3 +22,4 @@ npm-*
 
 # for act
 .secrets
+stats.json

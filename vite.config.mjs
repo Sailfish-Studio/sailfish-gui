@@ -1,4 +1,5 @@
 import {defineConfig} from 'vite';
+import {visualizer} from 'rollup-plugin-visualizer';
 import react from '@vitejs/plugin-react';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -66,6 +67,7 @@ export default defineConfig({
                 // `!raw-loader!` 导入），在 rolldownOptions 侧处理 CJS 包的预打包
         // （vm/render/storage 里的 require('worker-loader!...')）。漏掉任一处都会
         // 出现 "No such file or directory" 而不是语法错误，很难从报错反推。
+        ...(process.env.ANALYZE ? [visualizer({filename: 'stats.json', template: 'raw-data', gzipSize: true})] : []),
         twRecolor(),
         inlineNodeReads(),
         blocksMedia(dirname),
