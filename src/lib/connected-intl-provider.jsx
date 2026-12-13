@@ -2,36 +2,34 @@ import React from 'react';
 import {IntlProvider as ReactIntlProvider} from 'react-intl';
 import {connect} from 'react-redux';
 
-import {addLocaleTranslations} from '../reducers/locales';
-import {loadAdditionalTranslations} from './tw-translations/index.js';
+import {addLocaleMessages} from '../reducers/locales';
+import {loadLocaleMessages} from './i18n-loader.js';
 
 /**
- * Loads TurboWarp's extra translations for the active locale on demand (see
- * `lib/tw-translations`). Renders immediately with the base messages and
- * re-renders once the chunk arrives, so the initial bundle stays small.
+ * Loads the active locale's message bundle on demand (see `lib/i18n-loader`) and
+ * re-renders once it is available. The initial bundle only carries English, so
+ * switching languages fetches a ~30 KB chunk instead of shipping every catalog.
  */
-class LocaleTranslationsLoader extends React.Component {
+class LocaleMessagesLoader extends React.Component {
     componentDidMount () {
-        this.loadTranslations();
+        this.loadMessages();
     }
     componentDidUpdate (prevProps) {
         if (prevProps.locale !== this.props.locale) {
-            this.loadTranslations();
+            this.loadMessages();
         }
     }
-    loadTranslations () {
+    loadMessages () {
         const locale = this.props.locale;
-        loadAdditionalTranslations(locale).then(translations => {
-            if (translations) {
-                this.props.onTranslationsLoaded(locale, translations);
-            }
+        loadLocaleMessages(locale).then(messages => {
+            this.props.onMessagesLoaded(locale, messages);
         });
     }
     render () {
         const {
             locale,
             messages,
-            onTranslationsLoaded, // eslint-disable-line no-unused-vars
+            onMessagesLoaded, // eslint-disable-line no-unused-vars
             ...providerProps
         } = this.props;
         return (
@@ -51,9 +49,9 @@ const mapStateToProps = state => ({
 });
 
 const mapDispatchToProps = dispatch => ({
-    onTranslationsLoaded: (locale, translations) => {
-        dispatch(addLocaleTranslations(locale, translations));
+    onMessagesLoaded: (locale, messages) => {
+        dispatch(addLocaleMessages(locale, messages));
     }
 });
 
-export default connect(mapStateToProps, mapDispatchToProps)(LocaleTranslationsLoader);
+export default connect(mapStateToProps, mapDispatchToProps)(LocaleMessagesLoader);

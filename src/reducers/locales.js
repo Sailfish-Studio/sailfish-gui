@@ -1,18 +1,17 @@
 import {isRtl} from '@sailfish/i18n';
-import editorMessages from '@sailfish/i18n/locales/editor-msgs';
-import {mergeAdditionalTranslations} from '../lib/tw-translations/index.js';
+import {initialMessages} from '../lib/i18n-loader.js';
 
 import {LANGUAGE_KEY} from '../lib/detect-locale.js';
 
 const UPDATE_LOCALES = '@sailfish/gui/locales/UPDATE_LOCALES';
 const SELECT_LOCALE = '@sailfish/gui/locales/SELECT_LOCALE';
-const ADD_LOCALE_TRANSLATIONS = '@sailfish/gui/locales/ADD_LOCALE_TRANSLATIONS';
+const ADD_LOCALE_MESSAGES = '@sailfish/gui/locales/ADD_LOCALE_MESSAGES';
 
 const initialState = {
     isRtl: false,
     locale: 'en',
-    messagesByLocale: editorMessages,
-    messages: editorMessages.en
+    messagesByLocale: initialMessages,
+    messages: initialMessages.en
 };
 
 const reducer = function (state, action) {
@@ -23,19 +22,22 @@ const reducer = function (state, action) {
             isRtl: isRtl(action.locale),
             locale: action.locale,
             messagesByLocale: state.messagesByLocale,
-            messages: state.messagesByLocale[action.locale]
+            // Unknown yet: the loader dispatches ADD_LOCALE_MESSAGES when ready.
+            messages: state.messagesByLocale[action.locale] || state.messagesByLocale.en
         });
-    case ADD_LOCALE_TRANSLATIONS: {
+    case ADD_LOCALE_MESSAGES: {
+        const messagesByLocale = Object.assign({}, state.messagesByLocale, {
+            [action.locale]: action.messages
+        });
         if (state.locale !== action.locale) {
-            // The user switched again while the chunk was loading.
-            return state;
+            // The user switched again while the bundle was loading.
+            return Object.assign({}, state, {messagesByLocale});
         }
-        const messages = mergeAdditionalTranslations(state.messages, action.translations);
         return Object.assign({}, state, {
             isRtl: state.isRtl,
             locale: state.locale,
-            messagesByLocale: Object.assign({}, state.messagesByLocale, {[action.locale]: messages}),
-            messages
+            messagesByLocale,
+            messages: action.messages
         });
     }
     case UPDATE_LOCALES:
@@ -61,11 +63,11 @@ const selectLocale = function (locale) {
     };
 };
 
-const addLocaleTranslations = function (locale, translations) {
+const addLocaleMessages = function (locale, messages) {
     return {
-        type: ADD_LOCALE_TRANSLATIONS,
+        type: ADD_LOCALE_MESSAGES,
         locale: locale,
-        translations: translations
+        messages: messages
     };
 };
 
@@ -76,25 +78,23 @@ const setLocales = function (localesMessages) {
     };
 };
 const initLocale = function (currentState, locale) {
-    if (Object.prototype.hasOwnProperty.call(currentState.messagesByLocale, locale)) {
-        return Object.assign(
-            {},
-            currentState,
-            {
-                isRtl: isRtl(locale),
-                locale: locale,
-                messagesByLocale: currentState.messagesByLocale,
-                messages: currentState.messagesByLocale[locale]
-            }
-        );
-    }
-    // don't change locale if it's not in the current messages
-    return currentState;
+    // The message bundle may not be loaded yet; the provider loads it and
+    // dispatches ADD_LOCALE_MESSAGES.
+    return Object.assign(
+        {},
+        currentState,
+        {
+            isRtl: isRtl(locale),
+            locale: locale,
+            messagesByLocale: currentState.messagesByLocale,
+            messages: currentState.messagesByLocale[locale] || currentState.messagesByLocale.en
+        }
+    );
 };
 export {
     reducer as default,
     initialState as localesInitialState,
-    addLocaleTranslations,
+    addLocaleMessages,
     initLocale,
     selectLocale,
     setLocales
