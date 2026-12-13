@@ -10,6 +10,10 @@ export default async function (api) {
   addon.self.addEventListener("reenabled", enable);
   loadSettings(addon);
   const paper = await addon.tab.traps.getPaper();
+  if (!paper) {
+    console.warn("[paint-snap] paint internals are unavailable in this React version; addon disabled");
+    return;
+  }
   const [tool] = paper.tools;
 
   toggle(addon.settings.get("enable-default"));

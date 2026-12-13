@@ -10,11 +10,29 @@ import React from 'react';
 let paintModule = null;
 let paintPromise = null;
 let seeded = false;
+let paintStore = null;
+
+/**
+ * The paint reducer can only build its initial state once the chunk is loaded,
+ * but the paint editor renders as soon as the chunk arrives. Give the store to
+ * this module so the chunk load can seed the reducer before that render.
+ * @param store Redux store that holds the `scratchPaint` slice
+ */
+const setPaintStore = store => {
+    paintStore = store;
+};
+
+const seedPaintState = () => {
+    if (!paintModule || seeded || !paintStore) return;
+    seeded = true;
+    paintStore.dispatch({type: '@sailfish/gui/paint/SEED'});
+};
 
 const loadPaint = () => {
     if (!paintPromise) {
         paintPromise = import('@sailfish/paint').then(module => {
             paintModule = module;
+            seedPaintState();
             return module;
         });
     }
@@ -44,5 +62,6 @@ const PaintEditor = React.lazy(() => loadPaint().then(module => ({default: modul
 export {
     PaintEditor as default,
     ScratchPaintReducer,
-    loadPaint
+    loadPaint,
+    setPaintStore
 };

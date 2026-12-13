@@ -13,7 +13,7 @@ import {detectLocale} from './detect-locale';
 // @why 原函数内的同步 require 是历史懒加载写法；Vite 只认静态 import，
 // 提升到这里与 sync-require 插件的改写结果等价，功能不变。
 import * as guiRedux from '../reducers/gui';
-import {ScratchPaintReducer} from './tw-scratch-paint';
+import {ScratchPaintReducer, setPaintStore} from './tw-scratch-paint';
 
 const composeEnhancers = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose;
 
@@ -105,6 +105,9 @@ const AppStateHOC = function (WrappedComponent, localesOnly) {
             if (prevProps.isFullScreen !== this.props.isFullScreen) {
                 this.store.dispatch(setFullScreen(this.props.isFullScreen));
             }
+        }
+        componentDidMount () {
+            setPaintStore(this.store);
         }
         render () {
             const {

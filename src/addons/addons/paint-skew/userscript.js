@@ -2,6 +2,10 @@ import { addons, initialize } from "../paint-snap/compatibility.js";
 
 export default async function ({ addon }) {
   const paper = await addon.tab.traps.getPaper();
+  if (!paper) {
+    console.warn("[paint-skew] paint internals are unavailable in this React version; addon disabled");
+    return;
+  }
 
   const addSkew = function () {
     if (!paper.tool || !paper.tool.boundingBoxTool) return;

@@ -189,7 +189,12 @@ reduxInstance.addEventListener('statechanged', e => {
 });
 updateClasses();
 
-const getInternalKey = element => Object.keys(element).find(key => key.startsWith('__reactInternalInstance$'));
+// React 16 named the fiber key "__reactInternalInstance$", React 19 uses
+// "__reactFiber$". Support both so addons keep finding component instances.
+const REACT_FIBER_PREFIXES = ['__reactFiber$', '__reactInternalInstance$'];
+const getInternalKey = element => Object.keys(element).find(key =>
+    REACT_FIBER_PREFIXES.some(prefix => key.startsWith(prefix))
+);
 
 class Tab extends EventTargetShim {
     constructor (id) {
@@ -216,21 +221,26 @@ class Tab extends EventTargetShim {
                         state.scratchGui.editorTab.activeTabIndex === 1 && !state.scratchGui.mode.isPlayerOnly
                     )
                 });
-                const reactInternalKey = Object.keys(modeSelector)
-                    .find(key => key.startsWith('__reactInternalInstance$'));
-                const internalState = modeSelector[reactInternalKey].child;
-                // .tool or .blob.tool only exists on the selected tool
-                let toolState = internalState;
+                const reactInternalKey = getInternalKey(modeSelector);
+                if (!reactInternalKey) {
+                    console.warn('[addons] could not locate the React fiber for the paint editor');
+                    return null;
+                }
+                // Fiber layout differs between React versions; walk defensively and
+                // give up (returning null) instead of throwing when it does not match.
+                let toolState = modeSelector[reactInternalKey].child;
                 let tool;
                 while (toolState) {
-                    const toolInstance = toolState.child.stateNode;
-                    if (toolInstance.tool) {
-                        tool = toolInstance.tool;
-                        break;
-                    }
-                    if (toolInstance.blob && toolInstance.blob.tool) {
-                        tool = toolInstance.blob.tool;
-                        break;
+                    const toolInstance = toolState.child && toolState.child.stateNode;
+                    if (toolInstance) {
+                        if (toolInstance.tool) {
+                            tool = toolInstance.tool;
+                            break;
+                        }
+                        if (toolInstance.blob && toolInstance.blob.tool) {
+                            tool = toolInstance.blob.tool;
+                            break;
+                        }
                     }
                     toolState = toolState.sibling;
                 }
@@ -238,7 +248,10 @@ class Tab extends EventTargetShim {
                     const paperScope = tool._scope;
                     return paperScope;
                 }
-                throw new Error('cannot find paper :(');
+                // React 19 changed the fiber layout these addons rely on; resolve
+                // null so callers can disable themselves instead of crashing.
+                console.warn('[addons] could not locate the paper scope (paint inside React internals changed)');
+                return null;
             },
             getInternalKey
         };

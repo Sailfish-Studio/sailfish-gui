@@ -2,6 +2,10 @@ import {sanitizeSvg} from '@sailfish/svg';
 
 export default async function ({ addon, console, msg }) {
   const paper = await addon.tab.traps.getPaper();
+  if (!paper) {
+    console.warn("[onion-skinning] paint internals are unavailable in this React version; addon disabled");
+    return;
+  }
 
   const paintEditorCanvasContainer = await addon.tab.waitForElement("[class^='paint-editor_canvas-container']");
   try {
