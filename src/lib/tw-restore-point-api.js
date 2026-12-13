@@ -1,4 +1,5 @@
-import JSZip from '@sailfish/jszip';
+// @why jszip 只有导出还原点（.sb3 打包）时才用到，约 135KB；按需加载，不占首屏。
+const loadJSZip = () => import('@sailfish/jszip').then(module => module.default);
 import {base64ToArrayBuffer} from './tw-base64-utils';
 
 const TYPE_AUTOMATIC = 0;
@@ -527,6 +528,7 @@ const exportRestorePoint = async id => {
     const projectJSON = await getProjectJSON();
     const assets = await getAssets(Object.keys(metadata.assets));
 
+    const JSZip = await loadJSZip();
     const zip = new JSZip();
     zip.file('project.json', projectJSON);
     for (const asset of assets) {

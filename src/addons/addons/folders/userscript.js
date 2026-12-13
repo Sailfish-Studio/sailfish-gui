@@ -68,6 +68,7 @@ export const addDefaultAssetFolderIfMissing = (asset) => {
 };
 
 export default async function ({ addon, console, msg }) {
+  try {
   // The basic premise of how this addon works is relative simple.
   // scratch-gui renders the sprite selectors and asset selectors in a hierarchy like this:
   // <SelectorHOC>
@@ -84,7 +85,9 @@ export default async function ({ addon, console, msg }) {
   // These two components communicate through the `name` property of the items.
   // We touch some things on the VM to make dragging items work properly.
 
-  const REACT_INTERNAL_PREFIX = "__reactInternalInstance$";
+  // React 16 exposed the fiber as "__reactInternalInstance$"; React 19 renamed it
+  // to "__reactFiber$". Support both so the addon keeps working on the new GUI.
+  const REACT_INTERNAL_PREFIXES = ["__reactFiber$", "__reactInternalInstance$"];
 
   const TYPE_SPRITES = 1;
   const TYPE_ASSETS = 2;
@@ -1310,7 +1313,14 @@ export default async function ({ addon, console, msg }) {
       reduxCondition: (state) => !state.scratchGui.mode.isPlayerOnly,
     });
     vm = addon.tab.traps.vm;
-    reactInternalKey = Object.keys(spriteSelectorItemElement).find((i) => i.startsWith(REACT_INTERNAL_PREFIX));
+    reactInternalKey = Object.keys(spriteSelectorItemElement).find((i) =>
+      REACT_INTERNAL_PREFIXES.some((prefix) => i.startsWith(prefix))
+    );
+    if (!reactInternalKey) {
+      // Different React version than we know how to traverse; leave the GUI alone.
+      console.warn("[folders addon] cannot locate React fiber, folders disabled");
+      return;
+    }
     const sortableHOCInstance = getSortableHOCFromElement(spriteSelectorItemElement);
     const spriteSelectorItemInstance = spriteSelectorItemElement[reactInternalKey].child.child.child.stateNode;
     verifySortableHOC(sortableHOCInstance);
@@ -1331,5 +1341,8 @@ export default async function ({ addon, console, msg }) {
     verifySortableHOC(sortableHOCInstance);
     patchSortableHOC(sortableHOCInstance.constructor, TYPE_ASSETS);
     sortableHOCInstance.saInitialSetup();
+  }
+  } catch (error) {
+    console.warn("[folders addon] disabled:", error);
   }
 }
