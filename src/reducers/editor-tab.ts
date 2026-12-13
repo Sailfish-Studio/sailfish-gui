@@ -1,3 +1,5 @@
+import type {UnknownAction} from 'redux';
+
 const ACTIVATE_TAB = '@sailfish/gui/navigation/ACTIVATE_TAB';
 
 // Constants use numbers to make it easier to work with react-tabs
@@ -5,28 +7,29 @@ const BLOCKS_TAB_INDEX = 0;
 const COSTUMES_TAB_INDEX = 1;
 const SOUNDS_TAB_INDEX = 2;
 
-const initialState = {
+export interface EditorTabState {
+    activeTabIndex: number;
+}
+
+const initialState: EditorTabState = {
     activeTabIndex: BLOCKS_TAB_INDEX
 };
 
-const reducer = function (state, action) {
-    if (typeof state === 'undefined') state = initialState;
+const reducer = (state: EditorTabState = initialState, action: UnknownAction): EditorTabState => {
     switch (action.type) {
     case ACTIVATE_TAB:
         return Object.assign({}, state, {
-            activeTabIndex: action.activeTabIndex
+            activeTabIndex: Number(action.activeTabIndex)
         });
     default:
         return state;
     }
 };
 
-const activateTab = function (tab) {
-    return {
-        type: ACTIVATE_TAB,
-        activeTabIndex: tab
-    };
-};
+const activateTab = (tab: number) => ({
+    type: ACTIVATE_TAB,
+    activeTabIndex: tab
+});
 
 export {
     reducer as default,

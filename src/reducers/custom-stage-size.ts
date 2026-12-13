@@ -1,6 +1,13 @@
+import type {UnknownAction} from 'redux';
+
 const SET_CUSTOM_STAGE_SIZE = 'tw/custom-stage-size/SET';
 
-const getDimensions = () => {
+export interface StageDimensions {
+    width: number;
+    height: number;
+}
+
+const getDimensions = (): StageDimensions | null => {
     // Running in node.js
     if (typeof URLSearchParams === 'undefined') {
         return null;
@@ -17,46 +24,43 @@ const getDimensions = () => {
         alert('Could not parse custom stage size');
         return null;
     }
-    const [_, widthText, heightText] = match;
+    const [, widthText, heightText] = match;
     if (!widthText || !heightText) {
         return null;
     }
 
-    const width = Math.max(0, Math.min(4096, +widthText));
-    const height = Math.max(0, Math.min(4096, +heightText));
+    const width = Math.max(0, Math.min(4096, Number(widthText)));
+    const height = Math.max(0, Math.min(4096, Number(heightText)));
     return {
         width,
         height
     };
 };
 
-const defaultStageSize = {
+const defaultStageSize: StageDimensions = {
     width: 480,
     height: 360
 };
 
-const initialState = getDimensions() || defaultStageSize;
+const initialState: StageDimensions = getDimensions() || defaultStageSize;
 
-const reducer = function (state, action) {
-    if (typeof state === 'undefined') state = initialState;
+const reducer = (state: StageDimensions = initialState, action: UnknownAction): StageDimensions => {
     switch (action.type) {
     case SET_CUSTOM_STAGE_SIZE:
         return Object.assign({}, state, {
-            width: action.width,
-            height: action.height
+            width: Number(action.width),
+            height: Number(action.height)
         });
     default:
         return state;
     }
 };
 
-const setCustomStageSize = function (width, height) {
-    return {
-        type: SET_CUSTOM_STAGE_SIZE,
-        width,
-        height
-    };
-};
+const setCustomStageSize = (width: number, height: number) => ({
+    type: SET_CUSTOM_STAGE_SIZE,
+    width,
+    height
+});
 
 export {
     reducer as default,
