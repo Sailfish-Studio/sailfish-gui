@@ -222,17 +222,13 @@ export default async function ({ addon, msg, console }) {
 
   const canUserUseCloudVariables = () => {
     const blocksWrapper = document.querySelector('[class^="gui_blocks-wrapper_"]');
-    let internalNode = blocksWrapper[addon.tab.traps.getInternalKey(blocksWrapper)];
-    while (true) {
-      if (!internalNode) {
-        return false;
-      }
-      const canUseCloud = internalNode.stateNode?.props?.canUseCloud;
-      if (typeof canUseCloud === "boolean") {
-        return canUseCloud;
-      }
-      internalNode = internalNode.child;
-    }
+    if (!blocksWrapper) return false;
+    // React 19 changed the fiber layout; find the component that owns the prop.
+    const instance = addon.tab.traps.findInstance(
+      blocksWrapper,
+      (node) => Boolean(node.props && typeof node.props.canUseCloud === "boolean")
+    );
+    return Boolean(instance && instance.props.canUseCloud);
   };
 
   const addMoreOptionsToPrompt = (variable) => {

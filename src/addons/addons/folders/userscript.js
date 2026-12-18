@@ -100,14 +100,30 @@ export default async function ({ addon, console, msg }) {
   let currentSpriteItems;
   let currentAssetItems;
 
+  // React 19 changed the fiber layout, so the old hardcoded
+  // `fiber.child.sibling.stateNode` paths no longer work. Search the subtree for
+  // a component instance matching the shape we expect instead.
+  const isSortableHOCInstance = (node) => {
+    const proto = node.constructor && node.constructor.prototype;
+    return Boolean(
+      proto &&
+        typeof proto.handleAddSortable === "function" &&
+        typeof proto.handleRemoveSortable === "function" &&
+        typeof proto.setRef === "function" &&
+        Array.isArray(node.props && node.props.items)
+    );
+  };
+
   const getSortableHOCFromElement = (el) => {
     const nearestSpriteSelector = el.closest("[class*='sprite-selector_sprite-selector']");
     if (nearestSpriteSelector) {
-      return nearestSpriteSelector[reactInternalKey].child.sibling.child.stateNode;
+      const instance = addon.tab.traps.findInstance(nearestSpriteSelector, isSortableHOCInstance);
+      if (instance) return instance;
     }
     const nearestAssetPanelWrapper = el.closest('[class*="asset-panel_wrapper"]');
     if (nearestAssetPanelWrapper) {
-      return nearestAssetPanelWrapper[reactInternalKey].child.child.stateNode;
+      const instance = addon.tab.traps.findInstance(nearestAssetPanelWrapper, isSortableHOCInstance);
+      if (instance) return instance;
     }
     throw new Error("cannot find SortableHOC");
   };
@@ -115,7 +131,18 @@ export default async function ({ addon, console, msg }) {
   const getBackpackFromElement = (el) => {
     const gui = el.closest('[class*="gui_editor-wrapper"]');
     if (!gui) throw new Error("cannot find Backpack");
-    return gui[reactInternalKey].child.sibling.child.child.stateNode;
+    const instance = addon.tab.traps.findInstance(gui, (node) => {
+      const proto = node.constructor && node.constructor.prototype;
+      return Boolean(
+        proto &&
+          typeof proto.handleDrop === "function" &&
+          typeof proto.componentDidUpdate === "undefined" &&
+          node.props &&
+          node.props.dragInfo
+      );
+    });
+    if (!instance) throw new Error("cannot find Backpack");
+    return instance;
   };
 
   const clamp = (n, min, max) => {
@@ -714,7 +741,21 @@ export default async function ({ addon, console, msg }) {
   await addon.tab.scratchClassReady();
   addon.tab.createEditorContextMenu((ctxType, ctx) => {
     if (ctxType !== "sprite" && ctxType !== "costume" && ctxType !== "sound") return;
-    const component = ctx.target[addon.tab.traps.getInternalKey(ctx.target)].return.return.return.stateNode;
+    // React 19 changed the fiber layout; find the owning item component by its
+    // props instead of walking `.return.return.return`.
+    const component = addon.tab.traps.findInstanceUp(
+      ctx.target,
+      (node) =>
+        Boolean(
+          node.props &&
+            typeof node.props.dragType === "string" &&
+            // `name` is a string until the addon patches the item list, afterwards
+            // it carries the folder metadata object.
+            node.props.name !== undefined &&
+            typeof node.props.asset === "object"
+        )
+    );
+    if (!component) return;
     const data = getItemData(component.props);
     if (!data) return;
     if (typeof data.folder === "string") {
@@ -1322,7 +1363,21 @@ export default async function ({ addon, console, msg }) {
       return;
     }
     const sortableHOCInstance = getSortableHOCFromElement(spriteSelectorItemElement);
-    const spriteSelectorItemInstance = spriteSelectorItemElement[reactInternalKey].child.child.child.stateNode;
+    const spriteSelectorItemInstance = addon.tab.traps.findInstance(spriteSelectorItemElement, (node) => {
+      const proto = node.constructor && node.constructor.prototype;
+      return Boolean(
+        proto &&
+          typeof proto.handleDrag === "function" &&
+          typeof proto.handleClick === "function" &&
+          typeof proto.setRef === "function" &&
+          node.props &&
+          typeof node.props.name === "string" &&
+          typeof node.props.asset === "object"
+      );
+    });
+    if (!spriteSelectorItemInstance) {
+      throw new Error("cannot find SpriteSelectorItem");
+    }
     verifySortableHOC(sortableHOCInstance);
     verifySpriteSelectorItem(spriteSelectorItemInstance);
     verifyVM(vm);

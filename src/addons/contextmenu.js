@@ -11,9 +11,14 @@ const onReactContextMenu = function (e) {
   if (!e.target) return;
   const ctxTarget = e.target.closest(".react-contextmenu-wrapper");
   if (!ctxTarget) return;
-  let ctxMenu = ctxTarget.querySelector("nav.react-contextmenu");
+  // The menu is portaled to <body> and linked to its trigger by an id attribute.
+  const menuId = ctxTarget.getAttribute("data-sailfish-context-menu-id");
+  let ctxMenu =
+    (menuId && document.querySelector(`body > nav.react-contextmenu[data-sailfish-context-menu-id="${CSS.escape(menuId)}"]`)) ||
+    ctxTarget.querySelector("nav.react-contextmenu");
   let type;
   const extra = {};
+  if (!ctxMenu) return;
   if (false && !ctxMenu && ctxTarget.closest(".monitor-overlay")) {
     // Monitors are rendered on document.body.
     // This is internal id which is different from the actual monitor ID.
@@ -32,15 +37,20 @@ const onReactContextMenu = function (e) {
     extra.itemId = props.id;
     extra.targetId = props.targetId;
     type = `monitor_${props.mode}`;
-  } else if (ctxTarget[this.traps.getInternalKey(ctxTarget)]?.return?.return?.return?.stateNode?.props?.dragType) {
-    // SpriteSelectorItem which despite its name is used for costumes, sounds, backpacked script etc
-    const props = ctxTarget[this.traps.getInternalKey(ctxTarget)].return.return.return.stateNode.props;
+  } else {
+    // SpriteSelectorItem (also used for costumes, sounds, backpacked scripts, ...).
+    // React 19 changed the fiber layout, so locate the owning component by props.
+    const instance =
+      this.traps.findInstanceUp &&
+      this.traps.findInstanceUp(ctxTarget, (node) =>
+        Boolean(node.props && typeof node.props.dragType === "string")
+      );
+    if (!instance) return;
+    const props = instance.props;
     type = props.dragType.toLowerCase();
     extra.name = props.name;
     extra.itemId = props.id;
     extra.index = props.index;
-  } else {
-    return;
   }
   const ctx = {
     menuItem: ctxMenu,

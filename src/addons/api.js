@@ -196,6 +196,58 @@ const getInternalKey = element => Object.keys(element).find(key =>
     REACT_FIBER_PREFIXES.some(prefix => key.startsWith(prefix))
 );
 
+/**
+ * React 19 changed the fiber layout, so the addons can no longer hardcode
+ * `fiber.child.sibling.child.stateNode` walks. Search the subtree instead for a
+ * component instance matching `predicate` (a stateNode object). Returns null if
+ * nothing matches, which lets callers degrade gracefully.
+ * @param element DOM element that lives inside the component tree
+ * @param predicate receives a component instance, returns true when it is the one
+ * @returns component instance or null
+ */
+const findInstanceUp = (element, predicate) => {
+    const key = element && getInternalKey(element);
+    let fiber = key ? element[key] : null;
+    let steps = 0;
+    while (fiber && steps < 500) {
+        fiber = fiber.return;
+        steps++;
+        const stateNode = fiber && fiber.stateNode;
+        if (stateNode && typeof stateNode === 'object') {
+            try {
+                if (predicate(stateNode)) return stateNode;
+            } catch {
+                // predicate is untrusted addon code; keep climbing
+            }
+        }
+    }
+    return null;
+};
+
+const findInstance = (element, predicate) => {
+    const key = element && getInternalKey(element);
+    const root = key ? element[key] : null;
+    if (!root) return null;
+    const stack = [[root, 0]];
+    let visited = 0;
+    while (stack.length && visited < 20000) {
+        const [fiber, depth] = stack.pop();
+        if (!fiber || depth > 40) continue;
+        visited++;
+        const stateNode = fiber.stateNode;
+        if (stateNode && typeof stateNode === 'object') {
+            try {
+                if (predicate(stateNode)) return stateNode;
+            } catch {
+                // predicate is untrusted addon code; keep searching
+            }
+        }
+        if (fiber.child) stack.push([fiber.child, depth + 1]);
+        if (fiber.sibling) stack.push([fiber.sibling, depth]);
+    }
+    return null;
+};
+
 class Tab extends EventTargetShim {
     constructor (id) {
         super();
@@ -221,31 +273,12 @@ class Tab extends EventTargetShim {
                         state.scratchGui.editorTab.activeTabIndex === 1 && !state.scratchGui.mode.isPlayerOnly
                     )
                 });
-                const reactInternalKey = getInternalKey(modeSelector);
-                if (!reactInternalKey) {
-                    console.warn('[addons] could not locate the React fiber for the paint editor');
-                    return null;
-                }
-                // Fiber layout differs between React versions; walk defensively and
-                // give up (returning null) instead of throwing when it does not match.
-                let toolState = modeSelector[reactInternalKey].child;
-                let tool;
-                while (toolState) {
-                    const toolInstance = toolState.child && toolState.child.stateNode;
-                    if (toolInstance) {
-                        if (toolInstance.tool) {
-                            tool = toolInstance.tool;
-                            break;
-                        }
-                        if (toolInstance.blob && toolInstance.blob.tool) {
-                            tool = toolInstance.blob.tool;
-                            break;
-                        }
-                    }
-                    toolState = toolState.sibling;
-                }
+                const tool = findInstance(modeSelector, instance => {
+                    if (instance.tool && instance.tool._scope) return true;
+                    return Boolean(instance.blob && instance.blob.tool && instance.blob.tool._scope);
+                });
                 if (tool) {
-                    const paperScope = tool._scope;
+                    const paperScope = tool.tool ? tool.tool._scope : tool.blob.tool._scope;
                     return paperScope;
                 }
                 // React 19 changed the fiber layout these addons rely on; resolve
@@ -253,7 +286,9 @@ class Tab extends EventTargetShim {
                 console.warn('[addons] could not locate the paper scope (paint inside React internals changed)');
                 return null;
             },
-            getInternalKey
+            getInternalKey,
+            findInstance,
+            findInstanceUp
         };
     }
 

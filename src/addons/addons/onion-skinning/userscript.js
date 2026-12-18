@@ -17,8 +17,19 @@ export default async function ({ addon, console, msg }) {
     // The check can technically fail when Redux isn't supported (rare cases)
     // Just ignore in this case
   }
-  const paperCanvas =
-    paintEditorCanvasContainer[addon.tab.traps.getInternalKey(paintEditorCanvasContainer)].child.child.child.stateNode;
+  // React 19 changed the fiber layout; locate the PaperCanvas instance by shape.
+  const paperCanvas = addon.tab.traps.findInstance(paintEditorCanvasContainer, (node) => {
+    const proto = node.constructor && node.constructor.prototype;
+    return Boolean(
+      proto &&
+        typeof proto.recalibrateSize === "function" &&
+        typeof proto.importImage === "function"
+    );
+  });
+  if (!paperCanvas) {
+    console.warn("[onion-skinning] could not locate the PaperCanvas instance; addon disabled");
+    return;
+  }
 
   const storedOnionLayers = [];
 

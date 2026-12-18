@@ -515,9 +515,12 @@ export default async function ({ addon, msg, console }) {
         // Viewing costumes/sounds - jump to selected costume/sound
         const assetPanel = document.querySelector("[class^=asset-panel_wrapper]");
         if (assetPanel) {
-          const reactInstance = assetPanel[addon.tab.traps.getInternalKey(assetPanel)];
-          const reactProps = reactInstance.child.stateNode.props;
-          reactProps.onItemClick(item.data.y);
+          const instance = addon.tab.traps.findInstance(
+            assetPanel,
+            (node) => Boolean(node.props && typeof node.props.onItemClick === "function" && node.props.items)
+          );
+          if (!instance) return;
+          instance.props.onItemClick(item.data.y);
           const selectorList = assetPanel.firstChild.firstChild;
           selectorList.children[item.data.y].scrollIntoView({
             behavior: "auto",

@@ -139,6 +139,37 @@ const main = async () => {
             await context.close();
         });
 
+        await check('addons: sprite context menu gains folder actions and creating a folder works', async () => {
+            const {context, page, errors} = await newPage(browser);
+            await page.goto(BASE, {waitUntil: 'domcontentloaded', timeout: 90000});
+            await waitForEditor(page);
+            // Addons are loaded during idle time after the first render.
+            await page.waitForFunction(
+                () => Boolean(document.querySelector('.sa-find-bar') || document.querySelector('.sa-mcp-input')),
+                {timeout: 30000}
+            );
+            const sprite = await page.$("[class*='sprite-selector_sprite-wrapper']");
+            assert.ok(sprite, 'sprite item not found');
+            await sprite.click({button: 'right'});
+            await page.waitForSelector('.sa-folders-create-folder', {timeout: 15000});
+            await page.click('.sa-folders-create-folder');
+            const nameInput = await page.waitForSelector("input[class*='prompt_']", {timeout: 15000});
+            await nameInput.fill('MyFolder');
+            await page.click("[class*='prompt_ok-button']");
+            await page.waitForFunction(
+                () => document.querySelectorAll("[class*='sa-folders-folder']").length > 0,
+                {timeout: 15000}
+            );
+            const state = await page.evaluate(() => ({
+                folders: document.querySelectorAll("[class*='sa-folders-folder']").length,
+                text: document.body.innerText
+            }));
+            assert.ok(state.folders >= 1, 'folder was not created');
+            assert.ok(state.text.includes('MyFolder'), 'folder name missing from the sprite list');
+            assert.equal(errors.length, 0, `console errors: ${errors.join(' | ')}`);
+            await context.close();
+        });
+
         await check('sounds tab: switches tab and does not preload the sound editor', async () => {
             const {context, page, errors} = await newPage(browser);
             await page.goto(BASE, {waitUntil: 'domcontentloaded', timeout: 90000});

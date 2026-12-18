@@ -1,4 +1,5 @@
 import React from 'react';
+import {createPortal} from 'react-dom';
 import classNames from 'classnames';
 
 import styles from './context-menu.module.css';
@@ -15,6 +16,7 @@ const CLOSE_EVENT = 'sailfish:context-menu-close';
  */
 const ContextMenu = ({id, children, className}) => {
     const [position, setPosition] = React.useState(null);
+    const menuRef = React.useRef(null);
 
     React.useEffect(() => {
         const handleOpen = event => {
@@ -38,29 +40,41 @@ const ContextMenu = ({id, children, className}) => {
 
     React.useEffect(() => {
         if (!position) return undefined;
+        // Clicking inside the menu must not close it before its click handler runs
+        // (the menu is portaled to <body>, so the target is not inside the trigger).
+        const handleMouseDown = event => {
+            if (menuRef.current && menuRef.current.contains(event.target)) return;
+            setPosition(null);
+        };
         const close = () => setPosition(null);
-        document.addEventListener('mousedown', close, true);
+        document.addEventListener('mousedown', handleMouseDown, true);
         document.addEventListener('wheel', close, true);
         window.addEventListener('resize', close);
         return () => {
-            document.removeEventListener('mousedown', close, true);
+            document.removeEventListener('mousedown', handleMouseDown, true);
             document.removeEventListener('wheel', close, true);
             window.removeEventListener('resize', close);
         };
     }, [position]);
 
-    if (!position) return null;
-
-    return (
+    // Portaled to <body> so it is never clipped or painted under a transformed /
+    // scrollable ancestor, and always mounted (hidden until opened) because the
+    // addon API looks the <nav> up on the `contextmenu` event before React has
+    // re-rendered the menu as open.
+    return createPortal(
         <nav
             className={classNames('react-contextmenu', styles.contextMenu, className)}
-            style={{
-                left: position.x,
-                position: 'fixed',
-                top: position.y,
-                zIndex: 20000
-            }}
-        >{children}</nav>
+            data-sailfish-context-menu-id={id}
+            ref={menuRef}
+            style={position ?
+                {
+                    left: position.x,
+                    position: 'fixed',
+                    top: position.y,
+                    zIndex: 20000
+                } : {display: 'none'}}
+        >{children}</nav>,
+        document.body
     );
 };
 
@@ -135,6 +149,7 @@ const ContextMenuTrigger = React.forwardRef(({
             {...attributes}
             {...rest}
             className={classNames('react-contextmenu-wrapper', attributes?.className)}
+            data-sailfish-context-menu-id={id}
             onContextMenu={handleContextMenu}
             ref={ref}
         >{children}</div>
