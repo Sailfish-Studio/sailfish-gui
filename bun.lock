@@ -13,7 +13,7 @@
         "@sailfish/i18n": "github:Sailfish-Studio/sailfish-i18n#master",
         "@sailfish/jszip": "github:Sailfish-Studio/sailfish-jszip#main",
         "@sailfish/nanolog": "github:Sailfish-Studio/sailfish-nanolog#main",
-        "@sailfish/paint": "github:Sailfish-Studio/sailfish-paint#8c6ef5b",
+        "@sailfish/paint": "github:Sailfish-Studio/sailfish-paint#master",
         "@sailfish/paper": "github:Sailfish-Studio/sailfish-paper#main",
         "@sailfish/render": "github:Sailfish-Studio/sailfish-render#master",
         "@sailfish/sb3fix": "github:Sailfish-Studio/sailfish-sb3fix#main",
@@ -183,7 +183,7 @@
 
     "@sailfish/nanolog": ["@sailfish/nanolog@github:Sailfish-Studio/sailfish-nanolog#cf61701", {}, "Sailfish-Studio-sailfish-nanolog-cf61701", "sha512-tiR6UKmckpgfxhyh+KybiFb4lexhziVav7QE0X9odrlLnEMqWDehFy7YORz7tpFJDIplMsenwBvVCMwkAVIFjQ=="],
 
-    "@sailfish/paint": ["@sailfish/paint@github:Sailfish-Studio/sailfish-paint#8c6ef5b", { "dependencies": { "@sailfish/nanolog": "github:Sailfish-Studio/sailfish-nanolog#main", "@sailfish/paper": "github:Sailfish-Studio/sailfish-paper#main", "classnames": "^2.5.1", "parse-color": "^1.0.0" }, "peerDependencies": { "@sailfish/fonts": "github:Sailfish-Studio/sailfish-fonts#master", "react": "^19.0.0", "react-dom": "^19.0.0", "react-intl": "^12.0.0", "react-redux": "^9.0.0", "react-responsive": "^10.0.0", "redux": "^5.0.0" } }, "Sailfish-Studio-sailfish-paint-8c6ef5b", "sha512-w7dCgvowBHSJM9LP0rzQlXq0AJqYsYQokbI2u+MLjXMKwBOJKgLJUvfDezSG1GdipxU4MLniObq8gHRupa5Zqw=="],
+    "@sailfish/paint": ["@sailfish/paint@github:Sailfish-Studio/sailfish-paint#2232d16", { "dependencies": { "@sailfish/nanolog": "github:Sailfish-Studio/sailfish-nanolog#main", "@sailfish/paper": "github:Sailfish-Studio/sailfish-paper#main", "classnames": "^2.5.1", "parse-color": "^1.0.0" }, "peerDependencies": { "@sailfish/fonts": "github:Sailfish-Studio/sailfish-fonts#master", "react": "^19.0.0", "react-dom": "^19.0.0", "react-intl": "^12.0.0", "react-redux": "^9.0.0", "react-responsive": "^10.0.0", "redux": "^5.0.0" } }, "Sailfish-Studio-sailfish-paint-2232d16", "sha512-qDcrS8C58xE9o9nQsYdPcR8DpZkdxeIAB+FYr4RigbcLvVz1qOV13UYuJOA7vqHTrKChwxwAi0aUSmYOhukYOg=="],
 
     "@sailfish/paper": ["@sailfish/paper@github:Sailfish-Studio/sailfish-paper#0cfeb6a", {}, "Sailfish-Studio-sailfish-paper-0cfeb6a", "sha512-5yHmcMu1Va7U9kgDt1VxaVhgS8zs/5FFvcIHhpiM8SKAS9y5bguzbPvvehnNNdI5MmjnmpTZmTtMttXilzx56w=="],
 
