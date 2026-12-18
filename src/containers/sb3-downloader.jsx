@@ -139,11 +139,11 @@ class SB3Downloader extends React.Component {
         const writable = await handle.createWritable();
         this.startedSaving();
 
-        await new Promise((resolve, reject) => {
-            // Projects can be very large, so we'll utilize JSZip's stream API to avoid having the
-            // entire sb3 in memory at the same time.
-            const jszipStream = this.props.saveProjectSb3Stream();
+        // Projects can be very large, so we'll utilize JSZip's stream API to avoid having the
+        // entire sb3 in memory at the same time. JSZip is loaded on demand, hence the await.
+        const jszipStream = await this.props.saveProjectSb3Stream();
 
+        await new Promise((resolve, reject) => {
             const abortController = new AbortController();
             jszipStream.on('error', error => {
                 abortController.abort(error);

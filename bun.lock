@@ -187,7 +187,7 @@
 
     "@sailfish/paper": ["@sailfish/paper@github:Sailfish-Studio/sailfish-paper#0cfeb6a", {}, "Sailfish-Studio-sailfish-paper-0cfeb6a", "sha512-5yHmcMu1Va7U9kgDt1VxaVhgS8zs/5FFvcIHhpiM8SKAS9y5bguzbPvvehnNNdI5MmjnmpTZmTtMttXilzx56w=="],
 
-    "@sailfish/parser": ["@sailfish/parser@github:Sailfish-Studio/sailfish-parser#79fba2b", { "dependencies": { "@sailfish/json": "github:Sailfish-Studio/sailfish-json#main", "@sailfish/jszip": "github:Sailfish-Studio/sailfish-jszip#main", "@sailfish/sb3fix": "github:Sailfish-Studio/sailfish-sb3fix#main", "ajv": "^8.20.0" } }, "Sailfish-Studio-sailfish-parser-79fba2b", "sha512-MyYSQWtf8I22oflx7NRQDYZLEdRd1JpSSgss3lAdEK2qqf5DKMk7uUwCo34Cgj7FrqyFlVM6P4ZoCHZ4lf/Jtw=="],
+    "@sailfish/parser": ["@sailfish/parser@github:Sailfish-Studio/sailfish-parser#cb713aa", { "dependencies": { "@sailfish/json": "github:Sailfish-Studio/sailfish-json#main", "@sailfish/jszip": "github:Sailfish-Studio/sailfish-jszip#main", "@sailfish/sb3fix": "github:Sailfish-Studio/sailfish-sb3fix#main", "ajv": "^8.20.0" } }, "Sailfish-Studio-sailfish-parser-cb713aa", "sha512-w7hn6ciVeO7MGZTk+o4puSp4+Yay36OSxYuX+e0dJrhw6TGUqYc1KxCj266qbQ1fQKNJJRhE60rn3362hIXpsw=="],
 
     "@sailfish/render": ["@sailfish/render@github:Sailfish-Studio/sailfish-render#db8d06f", { "dependencies": { "@sailfish/ancient-hull.js": "github:Sailfish-Studio/sailfish-ancient-hull#main", "@sailfish/nanolog": "github:Sailfish-Studio/sailfish-nanolog#main", "@sailfish/svg": "github:Sailfish-Studio/sailfish-svg#master", "events": "^3.3.0", "twgl.js": "^7.0.5" } }, "Sailfish-Studio-sailfish-render-db8d06f", "sha512-w4zJ0MwHrcCYaz/nnu6PUI/lnGz2q7qAFk28wukxWIG2YQ3PLyu6P8qd70r1XtfqPqQX3YmPNYd5QAwTIE6DnQ=="],
 
@@ -199,7 +199,7 @@
 
     "@sailfish/svg": ["@sailfish/svg@github:Sailfish-Studio/sailfish-svg#1bcd98f", { "dependencies": { "@sailfish/nanolog": "github:Sailfish-Studio/sailfish-nanolog#main", "base64-js": "^1.5.1", "dompurify": "^3.5.1", "transformation-matrix": "^3.1.0" }, "peerDependencies": { "@sailfish/fonts": "github:Sailfish-Studio/sailfish-fonts#master" } }, "Sailfish-Studio-sailfish-svg-1bcd98f", "sha512-bMPC/RMHeCYEpVkvzG3ArLFYnxLY020SQh72fdcJfZ+qQxScpxc94Txjt25gVbmyTeVw801WnUg0wE3BZMhvIw=="],
 
-    "@sailfish/vm": ["@sailfish/vm@github:Sailfish-Studio/sailfish-vm#0b75332", { "dependencies": { "@sailfish/json": "github:Sailfish-Studio/sailfish-json#main", "@sailfish/jszip": "github:Sailfish-Studio/sailfish-jszip#main", "@sailfish/nanolog": "github:Sailfish-Studio/sailfish-nanolog#main", "@sailfish/parser": "github:Sailfish-Studio/sailfish-parser#master", "@vernier/godirect": "^1.8.3", "buffer": "^6.0.3", "decode-html": "^2.0.0", "diff-match-patch": "^1.0.5", "events": "^3.3.0", "format-message": "^6.2.4", "htmlparser2": "^12.0.0", "scratch-sb1-converter": "0.2.7", "scratch-translate-extension-languages": "^1.0.7" }, "peerDependencies": { "@sailfish/svg": "github:Sailfish-Studio/sailfish-svg#master" } }, "Sailfish-Studio-sailfish-vm-0b75332", "sha512-cavFL6rl2YeznZqWl+zYpOHd7sS4sQ9ClKRGRh9gJF+N7YtW76GzDm81r7bMEixWOCyAEHLF1/WhrYxgh7Lmgw=="],
+    "@sailfish/vm": ["@sailfish/vm@github:Sailfish-Studio/sailfish-vm#e2a56ac", { "dependencies": { "@sailfish/json": "github:Sailfish-Studio/sailfish-json#main", "@sailfish/jszip": "github:Sailfish-Studio/sailfish-jszip#main", "@sailfish/nanolog": "github:Sailfish-Studio/sailfish-nanolog#main", "@sailfish/parser": "github:Sailfish-Studio/sailfish-parser#master", "@vernier/godirect": "^1.8.3", "buffer": "^6.0.3", "decode-html": "^2.0.0", "diff-match-patch": "^1.0.5", "events": "^3.3.0", "format-message": "^6.2.4", "htmlparser2": "^12.0.0", "scratch-sb1-converter": "0.2.7", "scratch-translate-extension-languages": "^1.0.7" }, "peerDependencies": { "@sailfish/svg": "github:Sailfish-Studio/sailfish-svg#master" } }, "Sailfish-Studio-sailfish-vm-e2a56ac", "sha512-9jcOOSBE/O3Tgzpxd9u1kCLnPMJElmORKSzwf6j3Jo1B9wIJqQI9bzHzTeeKaKrQBTA0nSciZyHVKK9uIkz4GA=="],
 
     "@types/chai": ["@types/chai@5.2.3", "http://mirrors.tencent.com/npm/@types/chai/-/chai-5.2.3.tgz", { "dependencies": { "@types/deep-eql": "*", "assertion-error": "^2.0.1" } }, "sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA=="],
 
@@ -676,6 +676,12 @@
     "yargs-parser": ["yargs-parser@22.0.0", "http://mirrors.tencent.com/npm/yargs-parser/-/yargs-parser-22.0.0.tgz", {}, "sha512-rwu/ClNdSMpkSrUb+d6BRsSkLUq1fmfsY6TOpYzTwvwkg1/NRG85KBy3kq++A8LKQwX6lsu+aWad+2khvuXrqw=="],
 
     "@sailfish/paint/@sailfish/paper": ["@sailfish/paper@github:Sailfish-Studio/sailfish-paper#5585fb1", {}, "Sailfish-Studio-sailfish-paper-5585fb1", "sha512-JNrueNGOAWHfUCdMgdQsmZ/5TeiNcHgMBmy3gD5A9MY5juumNdSjs8oeAZRwIYqAgirbb7tNWdNhq7blFqgEIw=="],
+
+    "@sailfish/parser/@sailfish/jszip": ["@sailfish/jszip@github:Sailfish-Studio/sailfish-jszip#b6654ec", { "dependencies": { "pako": "^3.0.3", "readable-stream": "^4.8.0" } }, "Sailfish-Studio-sailfish-jszip-b6654ec", "sha512-Mb88bgB3MXwi3xdrAN67OeDmI7mdSkLAfUlbeH9OMPaGaud0WKYlYPCZXDNXeb1avxRcI3aodfQQ5X10HUAPqg=="],
+
+    "@sailfish/sb3fix/@sailfish/jszip": ["@sailfish/jszip@github:Sailfish-Studio/sailfish-jszip#b6654ec", { "dependencies": { "pako": "^3.0.3", "readable-stream": "^4.8.0" } }, "Sailfish-Studio-sailfish-jszip-b6654ec", "sha512-Mb88bgB3MXwi3xdrAN67OeDmI7mdSkLAfUlbeH9OMPaGaud0WKYlYPCZXDNXeb1avxRcI3aodfQQ5X10HUAPqg=="],
+
+    "@sailfish/vm/@sailfish/jszip": ["@sailfish/jszip@github:Sailfish-Studio/sailfish-jszip#b6654ec", { "dependencies": { "pako": "^3.0.3", "readable-stream": "^4.8.0" } }, "Sailfish-Studio-sailfish-jszip-b6654ec", "sha512-Mb88bgB3MXwi3xdrAN67OeDmI7mdSkLAfUlbeH9OMPaGaud0WKYlYPCZXDNXeb1avxRcI3aodfQQ5X10HUAPqg=="],
 
     "cliui/string-width": ["string-width@7.2.0", "http://mirrors.tencent.com/npm/string-width/-/string-width-7.2.0.tgz", { "dependencies": { "emoji-regex": "^10.3.0", "get-east-asian-width": "^1.0.0", "strip-ansi": "^7.1.0" } }, "sha512-tsaTIkKW9b4N+AEj+SVA+WhJzV7/zMhcSu78mLKWSk7cXMOSHsBKFWUs0fWwq8QyK3MgJBQRX6Gbi4kYbdvGkQ=="],
 
