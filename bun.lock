@@ -171,7 +171,7 @@
 
     "@sailfish/audio": ["@sailfish/audio@github:Sailfish-Studio/sailfish-audio#585338d", { "dependencies": { "@sailfish/nanolog": "github:Sailfish-Studio/sailfish-nanolog#main", "@sailfish/startaudiocontext": "github:Sailfish-Studio/sailfish-startaudiocontext#main", "events": "^3.3.0" } }, "Sailfish-Studio-sailfish-audio-585338d", "sha512-hj0S9gf4BKaad2Qsi7DTTt82/JNUAb/11HY+N3nblGcvtPysyZ1Zy30Ougv3LCLdP9BZDUKWDnr/IFYf3jmCvw=="],
 
-    "@sailfish/blocks": ["@sailfish/blocks@github:Sailfish-Studio/sailfish-blocks#0f7d184", {}, "Sailfish-Studio-sailfish-blocks-0f7d184", "sha512-i8IisRJeMeNRoMck+WGLJ31a0/JDZQIFkAu4sHdNT7TxS0dILhAK1FxXnPJTd57yhQmUJTWHdbn1+tLPfEjZMw=="],
+    "@sailfish/blocks": ["@sailfish/blocks@github:Sailfish-Studio/sailfish-blocks#15a5530", {}, "Sailfish-Studio-sailfish-blocks-15a5530", "sha512-K97OQ3NsKWfSy4LyZ0iZaT8jv1L5EkVLz5Zq1x6ZJxHoCosWpYTG21yQBYWexAKKzUmyocNdL3fj4Sj2FXXlNw=="],
 
     "@sailfish/fonts": ["@sailfish/fonts@github:Sailfish-Studio/sailfish-fonts#ed4891d", {}, "Sailfish-Studio-sailfish-fonts-ed4891d", "sha512-Fe0D85WpHEJx+jKr3a3+aQ8sEJolhbe032aIay4GMfShoVZMJVsqdnR8d4F4Y+MIcntOd/560FLsqcl1vJWu3A=="],
 

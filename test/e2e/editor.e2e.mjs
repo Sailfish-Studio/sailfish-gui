@@ -143,6 +143,46 @@ const main = async () => {
             await context.close();
         });
 
+        await check('language menu: switches to Chinese at runtime and localizes blocks', async () => {
+            const {context, page, errors} = await newPage(browser);
+            await page.goto(BASE, {waitUntil: 'domcontentloaded', timeout: 90000});
+            await waitForEditor(page);
+            const englishBlocks = await page.evaluate(() => document.body.innerText.includes('Motion'));
+            assert.ok(englishBlocks, 'English block toolbox missing before switch');
+            await page.click("div[class*='menu-bar_menu-bar-item']:has-text('Settings')");
+            const languageItem = await page.waitForSelector(
+                "li[class^='menu_menu-item']:has-text('Language')",
+                {timeout: 10000}
+            );
+            await languageItem.hover();
+            await page.waitForTimeout(800);
+            let zh = null;
+            for (const handle of await page.$$("li[class^='menu_menu-item']")) {
+                if ((await handle.innerText()).trim() === '简体中文') {
+                    zh = handle;
+                    break;
+                }
+            }
+            assert.ok(zh, 'Chinese menu item not found');
+            await zh.scrollIntoViewIfNeeded();
+            await zh.click();
+            // Block catalogs are loaded on demand per locale (sailfish-blocks#3).
+            await page.waitForFunction(
+                () => document.body.innerText.includes('运动') || document.body.innerText.includes('外观'),
+                {timeout: 20000}
+            );
+            const result = await page.evaluate(() => ({
+                zhMenu: document.body.innerText.includes('文件'),
+                zhBlocks: document.body.innerText.includes('运动') || document.body.innerText.includes('外观'),
+                localeChunk: performance.getEntriesByType('resource').some(entry => /assets\/zh-cn-/.test(entry.name))
+            }));
+            assert.ok(result.zhMenu, 'UI strings were not localized');
+            assert.ok(result.zhBlocks, 'block toolbox was not localized');
+            assert.ok(result.localeChunk, 'zh-cn chunk was not loaded on demand');
+            assert.equal(errors.length, 0, `console errors: ${errors.join(' | ')}`);
+            await context.close();
+        });
+
         await check('costumes tab: lazily loads the paint editor', async () => {
             const {context, page, errors} = await newPage(browser);
             await page.goto(BASE, {waitUntil: 'domcontentloaded', timeout: 90000});

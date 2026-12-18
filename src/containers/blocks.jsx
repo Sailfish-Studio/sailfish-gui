@@ -135,7 +135,7 @@ class Blocks extends React.Component {
         this.onTargetsUpdate = debounce(this.onTargetsUpdate, 100);
         this.toolboxUpdateQueue = [];
     }
-    componentDidMount () {
+    async componentDidMount () {
         this.ScratchBlocks = VMScratchBlocks(this.props.vm, this.props.useCatBlocks);
         this.ScratchBlocks.prompt = this.handlePromptStart;
         this.ScratchBlocks.statusButtonCallback = this.handleConnectionModalStart;
@@ -143,6 +143,12 @@ class Blocks extends React.Component {
 
         this.ScratchBlocks.FieldColourSlider.activateEyedropper_ = this.props.onActivateColorPicker;
         this.ScratchBlocks.Procedures.externalProcedureDefCallback = this.props.onActivateCustomProcedures;
+        // The block message catalogs are split per locale (English is bundled,
+        // the rest are fetched on demand). Load the active one before injecting
+        // the workspace so block texts and toolbox labels are localized from the
+        // first render.
+        await this.ScratchBlocks.ScratchMsgs.loadLocale(this.props.locale);
+        if (this.unmounted) return;
         this.ScratchBlocks.ScratchMsgs.setLocale(this.props.locale);
 
         const Msg = this.ScratchBlocks.Msg;
@@ -302,7 +308,9 @@ class Blocks extends React.Component {
             this.updateToolbox();
         }, 0);
     }
-    setLocale () {
+    async setLocale () {
+        await this.ScratchBlocks.ScratchMsgs.loadLocale(this.props.locale);
+        if (this.unmounted) return;
         this.ScratchBlocks.ScratchMsgs.setLocale(this.props.locale);
         this.props.vm.setLocale(this.props.locale, this.props.messages)
             .then(() => {
