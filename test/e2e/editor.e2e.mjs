@@ -13,6 +13,7 @@
  */
 import {spawn} from 'node:child_process';
 import process from 'node:process';
+import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 
@@ -102,6 +103,31 @@ const main = async () => {
             assert.ok(info.canvas, 'stage canvas missing');
             assert.ok(info.sprites >= 1, 'sprite list missing');
             assert.ok(info.text.includes('Code') && info.text.includes('Costumes'), 'editor chrome missing');
+            assert.equal(errors.length, 0, `console errors: ${errors.join(' | ')}`);
+            await context.close();
+        });
+
+        await check('File > Save to separate file downloads a valid .sb3', async () => {
+            const {context, page, errors} = await newPage(browser);
+            await page.goto(BASE, {waitUntil: 'domcontentloaded', timeout: 90000});
+            await waitForEditor(page);
+            await page.click("div[class*='menu-bar_menu-bar-item']:has-text('File')");
+            await page.waitForSelector("li[class^='menu_menu-item']", {timeout: 15000});
+            // JSZip is loaded on demand (sailfish-vm#4), so this also covers the async save path.
+            let save = null;
+            for (const handle of await page.$$("li[class^='menu_menu-item']")) {
+                if ((await handle.innerText()).trim().startsWith('Save to separate file')) {
+                    save = handle;
+                    break;
+                }
+            }
+            assert.ok(save, 'save menu item not found');
+            const downloadPromise = page.waitForEvent('download', {timeout: 30000});
+            await save.click();
+            const download = await downloadPromise;
+            const buffer = await readFile(await download.path());
+            assert.equal(buffer.subarray(0, 2).toString('latin1'), 'PK', 'downloaded file is not a zip');
+            assert.ok(buffer.length > 500, `sb3 too small: ${buffer.length} bytes`);
             assert.equal(errors.length, 0, `console errors: ${errors.join(' | ')}`);
             await context.close();
         });
