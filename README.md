@@ -28,28 +28,24 @@ bun run dev      # Vite dev server，默认 http://localhost:8601
 
 ## Self-hosting backend services
 
-对外服务地址集中在 `src/lib/service-endpoints.js`，部署时用环境变量覆盖；默认暂时沿用上游 TurboWarp 的公开服务（0 成本、免运维），自有服务就绪后改默认值即可。
+对外服务地址集中在 `src/lib/service-endpoints.js`，部署时用环境变量覆盖。云变量已切到自有服务（`sailfish-cloud`），其余暂时沿用上游 TurboWarp 的公开服务，自有服务就绪后改默认值即可。
 
 | 环境变量 | 用途 | 默认值 |
 |----------|------|--------|
-| `VITE_SAILFISH_CLOUD_HOST` | 云变量 WebSocket | `wss://clouddata.turbowarp.org` |
+| `VITE_SAILFISH_CLOUD_HOST` | 云变量 WebSocket | `wss://sailfish-cloud.pages.dev`（自有，[sailfish-cloud](https://github.com/Sailfish-Studio/sailfish-cloud)） |
 | `VITE_SAILFISH_EXTENSIONS_ORIGIN` | 扩展商店 / 扩展元数据 | `https://extensions.turbowarp.org` |
 | `VITE_SAILFISH_DOCS_ORIGIN` | 文档站 | `https://docs.turbowarp.org` |
 | `VITE_SAILFISH_PROJECT_META_ORIGIN` | 项目元数据（标题/作者） | `https://trampoline.turbowarp.org` |
 | `VITE_SAILFISH_PACKAGER_ORIGIN` | 打包器 | `https://packager.turbowarp.org` |
 | `VITE_SAILFISH_DESKTOP_ORIGIN` | 桌面版下载 | `https://desktop.turbowarp.org` |
 
-### 云变量（可选自建）
+### 云变量
 
-默认连接 TurboWarp 的公共云变量服务器，客户端实现（`src/lib/cloud-provider.js`）与之协议兼容，`?cloud_host=wss://...` 还能在运行时临时覆盖。
+默认连接自有云变量服务 **`wss://sailfish-cloud.pages.dev`**（源码：[sailfish-cloud](https://github.com/Sailfish-Studio/sailfish-cloud)）。
 
-需要自有云变量时，直接用 TurboWarp 开源实现 [TurboWarp/cloud-server](https://github.com/TurboWarp/cloud-server)，不建议自己写：
-
-- **Fly.io Free plan（最省事，额度内 $0）**：个人组织每月 $5 免费额度（需绑卡），最小机器 `shared-cpu-1x` 256MB 为 $2.19/月，纯内存版 [Puddle](https://github.com/TurboWarp/cloud-server/tree/master/puddle) 无状态零配置即可跑；需要持久化用 [Droplet](https://github.com/TurboWarp/cloud-server/tree/master/droplet) + 卷（$0.15/GB/月）。Fly 自动签发 `wss://<app>.fly.dev` 证书。
-- **Cloudflare Workers + Durable Objects（$0，不绑卡）**：免费计划 10 万请求/天（WebSocket 消息按 20:1 计费，约 200 万条/天）+ SQLite 5GB；需要按协议自己实现 Worker/DO。
-- 不推荐：Render Free（15 分钟无流量休眠，新连接唤醒约 1 分钟）；Railway 固定 $5/月；VPS（Hetzner ~€3.8/月、Oracle Always Free）虽便宜但要自己运维 TLS/进程。
-
-自建后设置 `VITE_SAILFISH_CLOUD_HOST=wss://<your-host>` 重新构建，或发布时用 `?cloud_host=` 覆盖。
+- 跑在 Cloudflare **免费套餐**（Workers + Durable Objects，无需绑卡）：客户端连 `*.pages.dev`，由 Pages Function 反代到 Worker（`*.workers.dev` 在部分网络不可达），Worker 再用 Durable Object 做房间广播、状态回放和 SQLite 持久化。
+- 客户端实现是 `src/lib/cloud-provider.js`（Scratch 3 云变量协议），握手/`set`/回放逻辑与服务端对齐；`?cloud_host=wss://...` 可运行时切到别的服务器，`VITE_SAILFISH_CLOUD_HOST` 可构建时覆盖。
+- 免费额度：Workers + Pages Functions 共享 10 万请求/天（WebSocket 消息按 20:1 计费）、DO SQLite 5GB；超限会失败但不会扣费。要更高额度时再考虑 Workers Paid（$5/月）或自建 [TurboWarp/cloud-server](https://github.com/TurboWarp/cloud-server)（Fly.io Free plan 的 $5/月额度内可 $0 跑 Puddle/Droplet；Railway 固定 $5/月）。
 
 ## License
 
