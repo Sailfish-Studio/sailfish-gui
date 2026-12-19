@@ -10,6 +10,8 @@
  * Usage: bun run test:e2e
  *   CHROMIUM_PATH  optional path to a Chromium binary (defaults to Playwright's)
  *   E2E_PORT       preview port (default 4178)
+ *   E2E_BASE_URL   run the same checks against an already-deployed site (e.g.
+ *                  https://sailfish-studio.pages.dev) instead of a local preview
  */
 import {spawn} from 'node:child_process';
 import process from 'node:process';
@@ -18,7 +20,10 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 
 const PORT = Number(process.env.E2E_PORT) || 4178;
-const BASE = `http://127.0.0.1:${PORT}/`;
+const EXTERNAL_BASE = process.env.E2E_BASE_URL;
+const BASE = EXTERNAL_BASE
+    ? (EXTERNAL_BASE.endsWith('/') ? EXTERNAL_BASE : `${EXTERNAL_BASE}/`)
+    : `http://127.0.0.1:${PORT}/`;
 const CHROMIUM_PATH = process.env.CHROMIUM_PATH || undefined;
 
 const results = [];
@@ -77,8 +82,13 @@ const waitForEditor = async page => {
 };
 
 const main = async () => {
-    console.log(`starting vite preview on ${PORT}`);
-    const server = await startPreview();
+    let server = null;
+    if (EXTERNAL_BASE) {
+        console.log(`testing deployed site ${BASE}`);
+    } else {
+        console.log(`starting vite preview on ${PORT}`);
+        server = await startPreview();
+    }
     const browser = await chromium.launch({
         executablePath: CHROMIUM_PATH,
         args: ['--no-sandbox', '--no-proxy-server', '--use-gl=swiftshader']
@@ -166,10 +176,12 @@ const main = async () => {
             assert.ok(zh, 'Chinese menu item not found');
             await zh.scrollIntoViewIfNeeded();
             await zh.click();
-            // Block catalogs are loaded on demand per locale (sailfish-blocks#3).
+            // Block catalogs and UI message bundles are loaded on demand per locale
+            // (sailfish-blocks#3, GUI i18n split), so wait for both to arrive.
             await page.waitForFunction(
-                () => document.body.innerText.includes('运动') || document.body.innerText.includes('外观'),
-                {timeout: 20000}
+                () => (document.body.innerText.includes('运动') || document.body.innerText.includes('外观')) &&
+                    document.body.innerText.includes('文件'),
+                {timeout: 30000}
             );
             const result = await page.evaluate(() => ({
                 zhMenu: document.body.innerText.includes('文件'),
@@ -259,7 +271,7 @@ const main = async () => {
         });
     } finally {
         await browser.close();
-        server.kill('SIGTERM');
+        if (server) server.kill('SIGTERM');
     }
 
     const failed = results.filter(result => !result.ok);

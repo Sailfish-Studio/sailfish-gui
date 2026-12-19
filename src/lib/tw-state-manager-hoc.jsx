@@ -166,7 +166,7 @@ class WildcardRouter extends Router {
                 history.replaceState(null, null, `${location.pathname}${location.search}`);
             }
         } else {
-            // Do not detect page type here as it is already setup by index.html, editor.html, etc.
+            // Do not detect page type here as it is already setup by index.html, player.html, etc.
             this.parseURL(false);
         }
     }
@@ -177,57 +177,60 @@ class WildcardRouter extends Router {
 
     parseURL (detectPageType) {
         const path = location.pathname.substr(this.root.length);
-        const parts = path.split('/');
+        const parts = path.split('/').filter(Boolean);
 
-        const parseProjectId = id => {
-            if (id) {
-                this.onSetProjectId(id);
-            } else {
-                this.onSetProjectId(defaultProjectId);
-            }
-        };
-
-        const parsePageType = type => {
-            if (!detectPageType) {
-                return;
-            }
-            if (type === 'fullscreen') {
-                this.onSetIsFullScreen(true);
-            } else if (type === 'editor') {
-                this.onSetIsPlayerOnly(false);
-                this.onSetIsFullScreen(false);
-            } else {
-                this.onSetIsPlayerOnly(true);
-                this.onSetIsFullScreen(false);
-            }
-        };
-
-        if (+parts[0] && Number.isFinite(+parts[0])) {
-            parseProjectId(parts[0]);
-            parsePageType(parts[1]);
+        // Supported URL forms:
+        //   /                                  editor
+        //   /editor                            editor
+        //   /home                              homepage / player
+        //   /fullscreen                        fullscreen player
+        //   /projects/:id                      player
+        //   /projects/:id/editor               editor
+        //   /projects/:id/fullscreen           fullscreen
+        //   /:id, /:id/editor, ...             legacy wildcard URLs
+        let projectId = null;
+        let pageType = '';
+        if (parts[0] === 'projects' && parts[1] && /^\d+$/.test(parts[1])) {
+            projectId = parts[1];
+            pageType = parts[2] || '';
+        } else if (parts[0] && /^\d+$/.test(parts[0])) {
+            projectId = parts[0];
+            pageType = parts[1] || '';
         } else {
-            this.onSetProjectId(defaultProjectId);
-            parsePageType(parts[0]);
+            pageType = parts[0] || '';
+        }
+
+        this.onSetProjectId(projectId || defaultProjectId);
+        if (!detectPageType) return;
+
+        if (pageType === 'fullscreen') {
+            this.onSetIsFullScreen(true);
+        } else if (pageType === 'editor' || (projectId === null && pageType === '')) {
+            // The bare site root and /editor are the editor; a bare project URL is the player.
+            this.onSetIsPlayerOnly(false);
+            this.onSetIsFullScreen(false);
+        } else {
+            this.onSetIsPlayerOnly(true);
+            this.onSetIsFullScreen(false);
         }
     }
 
     generateURL ({projectId, isPlayerOnly, isFullScreen}) {
-        const parts = [];
-
-        if (projectId !== '0') {
-            parts.push(projectId);
-        }
+        const hasProject = projectId !== '0';
+        const projectPath = hasProject ? `projects/${projectId}` : '';
+        let path;
         if (isFullScreen) {
-            parts.push('fullscreen');
-        } else if (!isPlayerOnly) {
-            parts.push('editor');
+            path = hasProject ? `${projectPath}/fullscreen` : 'fullscreen';
+        } else if (isPlayerOnly) {
+            path = hasProject ? projectPath : 'home';
+        } else {
+            path = hasProject ? `${projectPath}/editor` : 'editor';
         }
 
-        const path = `${this.root}${parts.join('/')}`;
-        const canonical = `${location.origin}${this.root}${projectId === '0' ? '' : projectId}`;
+        const canonical = `${location.origin}${this.root}${hasProject ? `projects/${projectId}` : ''}`;
         getCanonicalLinkElement().href = canonical;
 
-        return `${path}${location.search}${location.hash}`;
+        return `${this.root}${path}${location.search}${location.hash}`;
     }
 }
 

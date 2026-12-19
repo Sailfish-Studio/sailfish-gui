@@ -22,7 +22,9 @@
     "test:unit": "vitest run",
     "typecheck": "tsc -p . --noEmit",
     "watch": "vite",
-    "test:e2e": "node test/e2e/editor.e2e.mjs"
+    "test:e2e": "node test/e2e/editor.e2e.mjs",
+    "build:pages": "ROOT=/ ROUTING_STYLE=wildcard bun run build",
+    "deploy:pages": "bun run build:pages && bunx wrangler@4 pages deploy dist --project-name sailfish-studio --branch main"
   },
   "dependencies": {
     "@microbit/microbit-universal-hex": "^0.3.1",

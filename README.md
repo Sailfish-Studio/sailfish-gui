@@ -28,16 +28,17 @@ bun run dev      # Vite dev server，默认 http://localhost:8601
 
 ## Self-hosting backend services
 
-对外服务地址集中在 `src/lib/service-endpoints.js`，部署时用环境变量覆盖。云变量已切到自有服务（`sailfish-cloud`），其余暂时沿用上游 TurboWarp 的公开服务，自有服务就绪后改默认值即可。
+对外服务地址集中在 `src/lib/service-endpoints.js`，全部指向 Sailfish 自有的 Cloudflare Pages / Workers 部署（免费套餐）；部署到自有域名时用环境变量覆盖即可，不需要改业务代码。
 
 | 环境变量 | 用途 | 默认值 |
 |----------|------|--------|
-| `VITE_SAILFISH_CLOUD_HOST` | 云变量 WebSocket | `wss://sailfish-cloud.pages.dev`（自有，[sailfish-cloud](https://github.com/Sailfish-Studio/sailfish-cloud)） |
-| `VITE_SAILFISH_EXTENSIONS_ORIGIN` | 扩展商店 / 扩展元数据 | `https://extensions.turbowarp.org` |
-| `VITE_SAILFISH_DOCS_ORIGIN` | 文档站 | `https://docs.turbowarp.org` |
-| `VITE_SAILFISH_PROJECT_META_ORIGIN` | 项目元数据（标题/作者） | `https://trampoline.turbowarp.org` |
-| `VITE_SAILFISH_PACKAGER_ORIGIN` | 打包器 | `https://packager.turbowarp.org` |
-| `VITE_SAILFISH_DESKTOP_ORIGIN` | 桌面版下载 | `https://desktop.turbowarp.org` |
+| `VITE_SAILFISH_CLOUD_HOST` | 云变量 WebSocket | `wss://sailfish-cloud.pages.dev`（[sailfish-cloud](https://github.com/Sailfish-Studio/sailfish-cloud)） |
+| `VITE_SAILFISH_EXTENSIONS_ORIGIN` | 扩展商店 / 扩展元数据 | `https://sailfish-extensions.pages.dev` |
+| `VITE_SAILFISH_DOCS_ORIGIN` | 文档站 | `https://sailfish-docs.pages.dev` |
+| `VITE_SAILFISH_PROJECT_META_ORIGIN` | 项目元数据（标题/作者/令牌） | `https://sailfish-sandbox.pages.dev` |
+| `VITE_SAILFISH_AVATARS_ORIGIN` | 作者头像 | `https://sailfish-sandbox.pages.dev` |
+| `VITE_SAILFISH_PACKAGER_ORIGIN` | 打包器 | `https://sailfish-packager.pages.dev` |
+| `VITE_SAILFISH_DESKTOP_ORIGIN` | 桌面版（GitHub Releases 未发布构建前指向仓库） | `https://github.com/Sailfish-Studio/sailfish-desktop` |
 
 ### 云变量
 
@@ -46,6 +47,30 @@ bun run dev      # Vite dev server，默认 http://localhost:8601
 - 跑在 Cloudflare **免费套餐**（Workers + Durable Objects，无需绑卡）：客户端连 `*.pages.dev`，由 Pages Function 反代到 Worker（`*.workers.dev` 在部分网络不可达），Worker 再用 Durable Object 做房间广播、状态回放和 SQLite 持久化。
 - 客户端实现是 `src/lib/cloud-provider.js`（Scratch 3 云变量协议），握手/`set`/回放逻辑与服务端对齐；`?cloud_host=wss://...` 可运行时切到别的服务器，`VITE_SAILFISH_CLOUD_HOST` 可构建时覆盖。
 - 免费额度：Workers + Pages Functions 共享 10 万请求/天（WebSocket 消息按 20:1 计费）、DO SQLite 5GB；超限会失败但不会扣费。要更高额度时再考虑 Workers Paid（$5/月）或自建 [TurboWarp/cloud-server](https://github.com/TurboWarp/cloud-server)（Fly.io Free plan 的 $5/月额度内可 $0 跑 Puddle/Droplet；Railway 固定 $5/月）。
+
+## Deployment（Cloudflare Pages）
+
+生产站点：**https://sailfish-studio.pages.dev**（Cloudflare Pages 免费套餐，无需绑卡）。
+
+```bash
+bun run build:pages   # ROOT=/ ROUTING_STYLE=wildcard bun run build
+bun run deploy:pages  # 构建并部署到 Pages 项目 sailfish-studio（需要 CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID）
+E2E_BASE_URL=https://sailfish-studio.pages.dev bun run test:e2e   # 对线上部署跑同一套 e2e
+```
+
+路由由 `static/_worker.js`（Pages Function，advanced mode）负责，静态资源经 `env.ASSETS` 返回：
+
+| URL | 页面 |
+|---|---|
+| `/`、`/editor` | 编辑器 |
+| `/home` | 首页 / 播放器（项目输入、示例） |
+| `/projects/:id` | 播放器 |
+| `/projects/:id/editor` | 打开该作品的编辑器 |
+| `/projects/:id/fullscreen`、`/projects/:id/embed` | 全屏 / 嵌入 |
+| `/addons`、`/credits` | 插件设置 / 致谢 |
+| `/:id`、`/:id/editor`、`/:id/fullscreen`、`/:id/embed` | 兼容旧 wildcard 链接 |
+
+`src/lib/tw-state-manager-hoc.jsx` 的 `WildcardRouter` 生成并解析 `/projects/:id` 形式；入口 HTML 带 `<base href="/">`，保证嵌套路径下的相对链接（credits / privacy）仍指向站点根。默认构建（不设 `ROOT`/`ROUTING_STYLE`）仍是 `filehash` 路由，本地开发与 e2e 不受影响。
 
 ## License
 

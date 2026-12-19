@@ -251,6 +251,9 @@ class Blocks extends React.Component {
         );
     }
     componentDidUpdate (prevProps) {
+        // componentDidMount is async (it awaits the locale catalog); props can
+        // change while the workspace is not injected yet.
+        if (!this.workspace) return;
         // If any modals are open, call hideChaff to close z-indexed field editors
         if (this.props.anyModalVisible && !prevProps.anyModalVisible) {
             this.ScratchBlocks.hideChaff();
@@ -294,7 +297,7 @@ class Blocks extends React.Component {
     componentWillUnmount () {
         this.detachVM();
         this.unmounted = true;
-        this.workspace.dispose();
+        if (this.workspace) this.workspace.dispose();
         clearTimeout(this.toolboxUpdateTimeout);
 
         // Clear the flyout blocks so that they can be recreated on mount.
@@ -305,6 +308,7 @@ class Blocks extends React.Component {
     requestToolboxUpdate () {
         clearTimeout(this.toolboxUpdateTimeout);
         this.toolboxUpdateTimeout = setTimeout(() => {
+            if (this.unmounted || !this.workspace) return;
             this.updateToolbox();
         }, 0);
     }
@@ -314,7 +318,7 @@ class Blocks extends React.Component {
         this.ScratchBlocks.ScratchMsgs.setLocale(this.props.locale);
         this.props.vm.setLocale(this.props.locale, this.props.messages)
             .then(() => {
-                if (this.unmounted) return;
+                if (this.unmounted || !this.workspace) return;
                 this.workspace.getFlyout().setRecyclingEnabled(false);
                 this.props.vm.refreshWorkspace();
                 this.requestToolboxUpdate();
