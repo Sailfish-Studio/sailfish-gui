@@ -4,17 +4,20 @@
 .input {
     border: none;
     width: 100%;
-    font-size: 23px;
-    line-height: 32px;
-    opacity: 0.5;
+    font-size: 0.95rem;
+    line-height: 24px;
+    padding: 8px 0;
+    opacity: 1;
     background-color: transparent;
     color: inherit;
+    font-family: inherit;
+    outline: none;
 }
-.input:focus {
-    opacity: 1;
+.input::placeholder {
+    color: $text-primary-transparent;
 }
 .input:disabled {
-    opacity: 0.8;
+    opacity: 0.6;
 }
 
 .tooltip {

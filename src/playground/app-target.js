@@ -1,5 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import {setAppElement} from 'react-modal';
+import '../css/sailfish-ui.css';
 
 const appTarget = document.getElementById('app');
 
@@ -14,10 +15,6 @@ const root = createRoot(appTarget);
 
 const render = children => {
     root.render(children);
-
-    if (window.SplashEnd) {
-        window.SplashEnd();
-    }
 };
 
 export default render;

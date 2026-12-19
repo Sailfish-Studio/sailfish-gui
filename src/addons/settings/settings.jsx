@@ -48,7 +48,14 @@ import '../../lib/normalize.css';
 const locale = detectLocale(['en', ...Object.keys(messagesByLocale)]);
 document.documentElement.lang = locale;
 
-const addonTranslations = messagesByLocale[locale] ? messagesByLocale[locale]() : {};
+// Sailfish: `messagesByLocale[locale]` is a lazy dynamic import (returns a Promise).
+// The settings page reads `addonTranslations[...]` synchronously everywhere (render +
+// search index), so the bundle must be loaded before the app renders. The entry
+// (`playground/addon-settings.jsx`) awaits `addonTranslationsReady` before mounting.
+const addonTranslations = {};
+export const addonTranslationsReady = messagesByLocale[locale]
+    ? messagesByLocale[locale]().then(messages => Object.assign(addonTranslations, messages))
+    : Promise.resolve();
 
 const settingsTranslations = settingsTranslationsEnglish;
 if (locale !== 'en') {

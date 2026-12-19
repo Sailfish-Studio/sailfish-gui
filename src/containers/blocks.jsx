@@ -101,6 +101,8 @@ class Blocks extends React.Component {
             'attachVM',
             'detachVM',
             'getToolboxXML',
+            'animateBlocksIn',
+            'animateFlyoutIn',
             'handleCategorySelected',
             'handleConnectionModalStart',
             'handleDrop',
@@ -236,6 +238,14 @@ class Blocks extends React.Component {
         }
 
         gentlyRequestPersistentStorage();
+
+        // Sailfish UI v2: stagger the blocks in once the project finishes loading,
+        // and replay the flyout cascade when a toolbox category is picked.
+        document.addEventListener('sa:project-ready', this.animateBlocksIn);
+        this._initialAnimationTimeout = setTimeout(() => {
+            this.animateFlyoutIn();
+            this.animateBlocksIn();
+        }, 160);
     }
     shouldComponentUpdate (nextProps, nextState) {
         return (
@@ -304,6 +314,42 @@ class Blocks extends React.Component {
         this.props.vm.clearFlyoutBlocks();
 
         AddonHooks.blocklyWorkspace = null;
+
+        document.removeEventListener('sa:project-ready', this.animateBlocksIn);
+        clearTimeout(this._initialAnimationTimeout);
+        clearTimeout(this._animationTimeout);
+    }
+    animateWorkspaceElements (selector, className, maxIndex) {
+        const root = this.blocks;
+        if (!root || this.unmounted) return;
+        const nodes = root.querySelectorAll(selector);
+        if (nodes.length === 0) return;
+        root.classList.remove(className);
+        nodes.forEach((node, index) => {
+            node.style.setProperty('--sa-i', String(Math.min(index, maxIndex)));
+        });
+        // Restart the CSS animation even when it is triggered repeatedly.
+        void root.offsetWidth;
+        root.classList.add(className);
+        clearTimeout(this._animationTimeout);
+        this._animationTimeout = setTimeout(() => {
+            if (!root.isConnected) return;
+            root.classList.remove(className);
+            nodes.forEach(node => node.style.removeProperty('--sa-i'));
+        }, 1800);
+    }
+    animateBlocksIn () {
+        if (this.unmounted) return;
+        // The workspace can still be empty when the event fires; retry next frame.
+        requestAnimationFrame(() => {
+            this.animateWorkspaceElements('.blocklyBlockCanvas > g.blocklyDraggable', 'sa-blocks-enter', 24);
+        });
+    }
+    animateFlyoutIn () {
+        if (this.unmounted) return;
+        requestAnimationFrame(() => {
+            this.animateWorkspaceElements('.blocklyFlyout .blocklyDraggable', 'sa-flyout-enter', 18);
+        });
     }
     requestToolboxUpdate () {
         clearTimeout(this.toolboxUpdateTimeout);
@@ -598,6 +644,7 @@ class Blocks extends React.Component {
         this.withToolboxUpdates(() => {
             this.workspace.toolbox_.setSelectedCategoryById(categoryId);
         });
+        this.animateFlyoutIn();
     }
     setBlocks (blocks) {
         this.blocks = blocks;

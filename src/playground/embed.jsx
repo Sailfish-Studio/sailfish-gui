@@ -9,6 +9,7 @@ import runAddons from '../addons/entry';
 import {Theme} from '../lib/themes/index.js';
 
 import GUI from './render-gui.jsx';
+import {hideSplash} from '../lib/splash.js';
 import TWWindchimeSubmitter from '../containers/tw-windchime-submitter.jsx';
 import render from './app-target';
 
@@ -56,6 +57,8 @@ const WrappedGUI = compose(
     TWStateManagerHOC,
     TWEmbedFullScreenHOC
 )(Embed);
+
+requestAnimationFrame(() => setTimeout(hideSplash, 200));
 
 render(<WrappedGUI
     isEmbedded

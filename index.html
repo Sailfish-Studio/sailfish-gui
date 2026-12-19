@@ -10,7 +10,7 @@
     <link rel="icon" href="/favicon.ico">
     <style>
         /* 首屏骨架：JS 加载完成前先撑住，避免白屏闪烁 */
-        html, body { height: 100%; margin: 0; background: #E3F2FF; }
+        html, body { height: 100%; margin: 0; background: #EEF3FA; }
         #app { height: 100%; }
     </style>
     <!-- @why webpack 注入完整 process shim，Vite 不会。vm 与部分依赖在模块初始化
@@ -25,8 +25,34 @@
             };
         }
     </script>
+    <link rel="stylesheet" href="/splash.css">
 </head>
 <body>
+    <div id="sa-splash" class="sa-splash" role="status" aria-live="polite" aria-label="Loading Sailfish Studio">
+        <div class="sa-splash__glow sa-splash__glow--a"></div>
+        <div class="sa-splash__glow sa-splash__glow--b"></div>
+        <div class="sa-splash__inner">
+            <div class="sa-splash__mark">
+                <img src="/images/icon-mark-white.png" alt="" width="68" height="68">
+            </div>
+            <div class="sa-splash__name">Sailfish Studio</div>
+            <div class="sa-splash__hint">Loading your workspace…</div>
+            <div class="sa-splash__bar"><span></span></div>
+        </div>
+    </div>
+    <script>
+        (function () {
+            var el = document.getElementById('sa-splash');
+            var hidden = false;
+            window.__saSplashHide = function () {
+                if (hidden || !el) return;
+                hidden = true;
+                el.classList.add('sa-splash--out');
+                setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 800);
+            };
+            setTimeout(window.__saSplashHide, 15000);
+        })();
+    </script>
     <div id="app"></div>
     <script type="module" src="/src/playground/editor.jsx"></script>
 </body>

@@ -36,6 +36,9 @@ const evaluateCSS = css => {
 const applyGuiColors = theme => {
     const doc = document.documentElement;
 
+    // Sailfish UI v2: CSS tokens adapt to the active GUI theme (light/dark).
+    doc.dataset.saTheme = theme.gui;
+
     const defaultGuiColors = Theme.light.getGuiColors();
     for (const [name, value] of Object.entries(defaultGuiColors)) {
         doc.style.setProperty(`--${name}-default`, value);

@@ -7,11 +7,13 @@ import {APP_NAME} from '../../lib/brand';
 import {applyGuiColors} from '../../lib/themes/guiHelpers';
 import {detectTheme} from '../../lib/themes/themePersistance';
 import UserData from './users';
+import {hideSplash} from '../../lib/splash.js';
 
 /* eslint-disable react/jsx-no-literals */
 
 applyGuiColors(detectTheme());
 document.documentElement.lang = 'en';
+requestAnimationFrame(() => hideSplash());
 
 const User = ({image, text, href}) => (
     <a

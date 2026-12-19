@@ -17,16 +17,27 @@
 
 import React from 'react';
 import downloadBlob from '../lib/download-blob.js';
-import Settings from '../addons/settings/settings.jsx';
+import Settings, {addonTranslationsReady} from '../addons/settings/settings.jsx';
 import render from './app-target';
+import {hideSplash} from '../lib/splash.js';
 
 const onExportSettings = settings => {
     const blob = new Blob([JSON.stringify(settings)]);
     downloadBlob('sailfish-addon-settings.json', blob);
 };
 
-render((
-    <Settings
-        onExportSettings={onExportSettings}
-    />
-));
+const renderApp = () => {
+    render((
+        <Settings
+            onExportSettings={onExportSettings}
+        />
+    ));
+    requestAnimationFrame(() => hideSplash());
+};
+
+// Wait for the active locale's addon translations before rendering so addon
+// names, descriptions and settings labels are localized (not just the page chrome).
+addonTranslationsReady.then(renderApp, error => {
+    console.error('Failed to load addon translations', error);
+    renderApp();
+});

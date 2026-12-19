@@ -44,6 +44,7 @@ import {loadServiceWorker} from './load-service-worker';
 import runAddons from '../addons/entry';
 import InvalidEmbed from '../components/tw-invalid-embed/invalid-embed.jsx';
 import {APP_NAME} from '../lib/brand.js';
+import {announceProjectReady, hideSplash} from '../lib/splash.js';
 
 import styles from './interface.module.css';
 
@@ -201,10 +202,29 @@ class Interface extends React.Component {
         super(props);
         this.handleUpdateProjectTitle = this.handleUpdateProjectTitle.bind(this);
     }
+    componentDidMount () {
+        this.maybeHideSplash();
+    }
     componentDidUpdate (prevProps) {
         if (prevProps.isLoading && !this.props.isLoading) {
             loadServiceWorker();
         }
+        if (prevProps.projectId !== this.props.projectId && !this.props.isLoading) {
+            // A different project finished loading: replay the block entrance animation.
+            announceProjectReady();
+        }
+        if (prevProps.isLoading !== this.props.isLoading || !this._splashHidden) {
+            this.maybeHideSplash();
+        }
+    }
+    maybeHideSplash () {
+        if (this.props.isLoading || this._splashHidden) return;
+        this._splashHidden = true;
+        // Let the first frame paint underneath the splash before it fades out.
+        setTimeout(() => {
+            hideSplash();
+            announceProjectReady();
+        }, 80);
     }
     handleUpdateProjectTitle (title, isDefault) {
         if (isDefault || !title) {
@@ -233,11 +253,16 @@ class Interface extends React.Component {
         } = this.props;
         const isHomepage = isPlayerOnly && !isFullScreen;
         const isEditor = !isPlayerOnly;
+        const isLanding = isHomepage && projectId === '0';
+        const isWildcard = process.env.ROUTING_STYLE === 'wildcard';
+        const editorURL = isWildcard ? `${process.env.ROOT}editor` : process.env.ROOT;
+        const addonsURL = isWildcard ? `${process.env.ROOT}addons` : `${process.env.ROOT}addons.html`;
         return (
             <div
                 className={classNames(styles.container, {
                     [styles.playerOnly]: isHomepage,
-                    [styles.editor]: isEditor
+                    [styles.editor]: isEditor,
+                    [styles.homepage]: isLanding
                 })}
                 dir={isRtl ? 'rtl' : 'ltr'}
             >
@@ -267,7 +292,88 @@ class Interface extends React.Component {
                         backpackHost="_local_"
                         {...props}
                     />
-                    {isHomepage ? (
+                    {isLanding ? (
+                        <React.Fragment>
+                            {isBrowserSupported() ? null : (
+                                <BrowserModal isRtl={isRtl} />
+                            )}
+                            <section className="sa-hero">
+                                <div className="sa-hero__badge">
+                                    <img
+                                        src={`${process.env.ROOT}images/icon-mark-blue.png`}
+                                        alt=""
+                                        width="52"
+                                        height="52"
+                                    />
+                                </div>
+                                <h1 className="sa-hero__title">Sailfish <em>Studio</em></h1>
+                                <p className="sa-hero__subtitle">
+                                    <FormattedMessage
+                                        // eslint-disable-next-line max-len
+                                        defaultMessage="{APP_NAME} is a professional block programming environment built on Scratch. Open a project by ID or URL, or start from a featured project below."
+                                        description="Description of Sailfish Studio on the homepage"
+                                        id="tw.home.description"
+                                        values={{
+                                            APP_NAME
+                                        }}
+                                    />
+                                </p>
+                                <div className="sa-search">
+                                    <svg
+                                        className="sa-search__icon"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        aria-hidden="true"
+                                    >
+                                        <circle cx="11" cy="11" r="7" />
+                                        <path d="m20 20-3.2-3.2" />
+                                    </svg>
+                                    <div className="sa-search__hint">
+                                        <ProjectInput />
+                                    </div>
+                                </div>
+                                <div className="sa-hero__actions">
+                                    <a
+                                        className="sa-btn sa-btn--primary"
+                                        href={editorURL}
+                                    >
+                                        <FormattedMessage
+                                            defaultMessage="See inside"
+                                            description="Hero primary button that opens the editor"
+                                            id="tw.menuBar.seeInside"
+                                        />
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            width="16"
+                                            height="16"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2.2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            aria-hidden="true"
+                                        >
+                                            <path d="M5 12h14M13 6l6 6-6 6" />
+                                        </svg>
+                                    </a>
+                                    <a
+                                        className="sa-btn sa-btn--ghost"
+                                        href={addonsURL}
+                                    >
+                                        <FormattedMessage
+                                            defaultMessage="Add-ons"
+                                            description="Hero secondary button that opens the add-on settings"
+                                            id="tw.menuBar.addons"
+                                        />
+                                    </a>
+                                </div>
+                            </section>
+                        </React.Fragment>
+                    ) : null}
+                    {isHomepage && !isLanding ? (
                         <React.Fragment>
                             {isBrowserSupported() ? null : (
                                 <BrowserModal isRtl={isRtl} />
@@ -302,10 +408,12 @@ class Interface extends React.Component {
                                     />
                                 </p>
                             </div>
-                            <div className={styles.section}>
-                                <FeaturedProjects studio="27205657" />
-                            </div>
                         </React.Fragment>
+                    ) : null}
+                    {isHomepage ? (
+                        <div className={styles.section}>
+                            <FeaturedProjects studio="27205657" />
+                        </div>
                     ) : null}
                 </div>
                 {isHomepage && <Footer />}

@@ -45,6 +45,18 @@ a {
     background-color: $page-background;
 }
 
+/* Landing page layout (Sailfish UI v2); detailed styling lives in css/sailfish-ui.css */
+.homepage {
+    min-height: 100vh;
+    background: #f4f8fe;
+}
+
+.homepage .center {
+    width: min(1040px, 100%) !important;
+    margin: 0 auto;
+    padding: 0 20px 40px;
+}
+
 .editor {
     height: 100%;
 }

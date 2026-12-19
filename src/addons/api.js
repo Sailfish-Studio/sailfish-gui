@@ -125,15 +125,43 @@ const getLocale = () => {
     }
     return locale.split('-')[0];
 };
-const language = getLocale();
+// Sailfish: lazy locale chunks are Vite dynamic imports, so the JSON arrives as a
+// module namespace ({default: {...}}) -- unwrap it before merging into the English
+// base bundle. Also reload when the locale changes instead of freezing the startup
+// language. Without this, addon strings (e.g. the folders context menu) stayed English
+// in non-English sessions.
+const baseAddonMessages = {...addonMessages};
+let language = getLocale();
+let loadedAddonLocale = null;
 
-const getTranslations = async () => {
-    if (Object.prototype.hasOwnProperty.call(l10nEntries, language)) {
-        const localeMessages = await l10nEntries[language]();
+const loadAddonTranslations = async locale => {
+    const target = Object.prototype.hasOwnProperty.call(l10nEntries, locale) ? locale : locale.split('-')[0];
+    if (loadedAddonLocale === target) return;
+    for (const key of Object.keys(addonMessages)) {
+        if (!Object.prototype.hasOwnProperty.call(baseAddonMessages, key)) {
+            delete addonMessages[key];
+        }
+    }
+    if (Object.prototype.hasOwnProperty.call(l10nEntries, target)) {
+        const loaded = await l10nEntries[target]();
+        const localeMessages = loaded && loaded.default ? loaded.default : loaded;
         Object.assign(addonMessages, localeMessages);
     }
+    language = target;
+    loadedAddonLocale = target;
 };
-const addonMessagesPromise = getTranslations();
+const addonMessagesPromise = loadAddonTranslations(language);
+
+reduxInstance.addEventListener('statechanged', e => {
+    const actionType = e.detail && e.detail.action && e.detail.action.type;
+    if (
+        actionType === '@sailfish/gui/locales/SELECT_LOCALE' ||
+        actionType === '@sailfish/gui/locales/ADD_LOCALE_MESSAGES'
+    ) {
+        const locale = reduxInstance.state.locales.locale;
+        if (locale) loadAddonTranslations(locale);
+    }
+});
 
 const untilInEditor = () => {
     if (

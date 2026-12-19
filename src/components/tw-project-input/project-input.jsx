@@ -1,6 +1,5 @@
-import React from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {connect} from 'react-redux';
-import bindAll from '../../lib/bind-all';
 import Tooltip from '../tooltip/tooltip.jsx';
 import {defineMessages} from 'react-intl';
 import injectIntl from '../../lib/inject-intl';
@@ -18,104 +17,95 @@ const messages = defineMessages({
     }
 });
 
-class ProjectInput extends React.Component {
-    constructor (props) {
-        super(props);
-        bindAll(this, [
-            'handleKeyDown',
-            'handleChange',
-            'handleBlur',
-            'handleFocus',
-            'inputRef',
-            'tooltipRef'
-        ]);
-        this.state = {
-            projectId: this.props.projectId
-        };
-    }
-    componentDidUpdate (prevProps) {
-        if (this.props.projectId !== prevProps.projectId) {
-            if (this.props.projectId === defaultProjectId) {
-                this.input.focus();
-                this.input.selectionStart = this.input.value.length;
-            } else {
-                this.input.blur();
+const extractProjectId = text => {
+    const numberMatch = text.match(/\d+/);
+    return numberMatch ? numberMatch[0] : null;
+};
+
+/**
+ * Project ID / URL input shown on the landing page and under the player.
+ * Rewritten as a function component for React 19 (hooks instead of lifecycle
+ * methods + instance fields).
+ */
+const ProjectInput = ({projectId, intl, setProjectId: navigate}) => {
+    const [value, setValue] = useState(projectId);
+    const inputRef = useRef(null);
+    const tooltipRef = useRef(null);
+
+    useEffect(() => {
+        if (projectId === defaultProjectId) {
+            const input = inputRef.current;
+            if (input) {
+                input.focus();
+                input.selectionStart = input.value.length;
             }
-            // eslint-disable-next-line react/no-did-update-set-state
-            this.setState({
-                projectId: this.props.projectId
-            });
+        } else if (inputRef.current) {
+            inputRef.current.blur();
         }
-    }
-    extractProjectId (text) {
-        const numberMatch = text.match(/\d+/);
-        return numberMatch ? numberMatch[0] : null;
-    }
-    readProjectId (e) {
-        const id = this.extractProjectId(e.target.value);
-        return id || defaultProjectId;
-    }
-    handleKeyDown (e) {
-        if (e.key === 'Enter' && this.state.projectId) {
-            this.input.blur();
+        setValue(projectId);
+    }, [projectId]);
+
+    useEffect(() => () => {
+        Tooltip.hide(tooltipRef.current);
+    }, []);
+
+    const commit = useCallback(() => {
+        if (value && value !== projectId) {
+            navigate(value);
         }
-    }
-    handleChange (e) {
-        this.setState({
-            projectId: this.readProjectId(e) || defaultProjectId
-        });
-    }
-    handleBlur () {
-        if (this.state.projectId && this.state.projectId !== this.props.projectId) {
-            this.props.setProjectId(this.state.projectId);
+        Tooltip.hide(tooltipRef.current);
+    }, [navigate, projectId, value]);
+
+    const handleChange = useCallback(event => {
+        setValue(extractProjectId(event.target.value) || defaultProjectId);
+    }, []);
+
+    const handleKeyDown = useCallback(event => {
+        if (event.key === 'Enter' && value) {
+            inputRef.current?.blur();
         }
-        Tooltip.hide(this.tooltip);
-    }
-    handleFocus (e) {
-        if (this.extractProjectId(e.target.value)) {
-            e.target.select();
+    }, [value]);
+
+    const handleFocus = useCallback(event => {
+        if (extractProjectId(event.target.value)) {
+            event.target.select();
         }
-        Tooltip.show(this.tooltip);
-    }
-    inputRef (el) {
-        this.input = el;
-    }
-    tooltipRef (el) {
-        this.tooltip = el;
-    }
-    render () {
-        const projectId = this.state.projectId === defaultProjectId ? '' : this.state.projectId || '';
-        return (
-            <div
-                ref={this.tooltipRef}
-                data-tip={this.props.intl.formatMessage(messages.tooltip)}
-            >
-                <Tooltip
-                    className={styles.tooltip}
-                    effect="solid"
-                />
-                <input
-                    ref={this.inputRef}
-                    spellCheck="false"
-                    type="text"
-                    value={`${PROJECT_BASE}${projectId}`}
-                    className={styles.input}
-                    onKeyDown={this.handleKeyDown}
-                    onChange={this.handleChange}
-                    onBlur={this.handleBlur}
-                    onFocus={this.handleFocus}
-                />
-            </div>
-        );
-    }
-}
+        Tooltip.show(tooltipRef.current);
+    }, []);
+
+    const displayId = value === defaultProjectId ? '' : value || '';
+    return (
+        <div
+            ref={tooltipRef}
+            data-tip={intl.formatMessage(messages.tooltip)}
+        >
+            <Tooltip
+                className={styles.tooltip}
+                effect="solid"
+            />
+            <input
+                ref={inputRef}
+                spellCheck="false"
+                type="text"
+                value={`${PROJECT_BASE}${displayId}`}
+                className={styles.input}
+                aria-label={intl.formatMessage(messages.tooltip)}
+                placeholder="https://scratch.mit.edu/projects/"
+                onKeyDown={handleKeyDown}
+                onChange={handleChange}
+                onBlur={commit}
+                onFocus={handleFocus}
+            />
+        </div>
+    );
+};
 
 const mapStateToProps = state => ({
     projectId: state.scratchGui.projectState.projectId
 });
 
 const mapDispatchToProps = dispatch => ({
-    setProjectId: projectId => setProjectId(dispatch, projectId)
+    setProjectId: id => setProjectId(dispatch, id)
 });
 
 export default injectIntl(connect(

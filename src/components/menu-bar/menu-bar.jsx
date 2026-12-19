@@ -466,6 +466,17 @@ class MenuBar extends React.Component {
                 )}
             >
                 <div className={styles.mainMenu}>
+                    <a
+                        className={styles.brand}
+                        href={process.env.ROOT || '/'}
+                        aria-label="Sailfish Studio"
+                    >
+                        <span
+                            className={styles.brandMark}
+                            aria-hidden="true"
+                        />
+                        <span className={styles.brandName}>Sailfish</span>
+                    </a>
                     <div className={styles.fileGroup}>
                         {this.props.errors.length > 0 && <div>
                             <MenuLabel

@@ -142,6 +142,40 @@ const main = async () => {
             await context.close();
         });
 
+        await check('landing: splash fades out, hero renders, featured projects load', async () => {
+            const {context, page, errors} = await newPage(browser);
+            await page.addInitScript(() => {
+                window.__splashFadeSeen = false;
+                document.addEventListener('DOMContentLoaded', () => {
+                    const splash = document.getElementById('sa-splash');
+                    if (!splash) return;
+                    new MutationObserver(() => {
+                        if (splash.classList.contains('sa-splash--out')) window.__splashFadeSeen = true;
+                    }).observe(splash, {attributes: true, attributeFilter: ['class']});
+                });
+            });
+            await page.goto(`${BASE}player.html`, {waitUntil: 'domcontentloaded', timeout: 90000});
+            await page.waitForSelector('.sa-hero', {timeout: 30000});
+            await page.waitForFunction(() => !document.getElementById('sa-splash'), {timeout: 30000});
+            await page.waitForSelector("[class*='studioview_studioview-project_']", {timeout: 30000});
+            const info = await page.evaluate(() => ({
+                splashFaded: window.__splashFadeSeen === true,
+                heroTitle: document.querySelector('.sa-hero__title')?.innerText.trim() || '',
+                searchInput: Boolean(document.querySelector("[class*='project-input_input_']")),
+                cards: document.querySelectorAll("[class*='studioview_studioview-project_']").length,
+                editorLink: document.querySelector('.sa-btn--primary')?.getAttribute('href') || '',
+                footer: Boolean(document.querySelector("[class*='interface_footer_']"))
+            }));
+            assert.ok(info.splashFaded, 'splash did not fade out');
+            assert.ok(info.heroTitle.includes('Sailfish'), `hero title missing: ${info.heroTitle}`);
+            assert.ok(info.searchInput, 'project search input missing');
+            assert.ok(info.cards > 0, 'featured projects did not render');
+            assert.ok(info.editorLink === '/' || info.editorLink.endsWith('/editor'), `unexpected editor link: ${info.editorLink}`);
+            assert.ok(info.footer, 'footer missing');
+            assert.equal(errors.length, 0, `console errors: ${errors.join(' | ')}`);
+            await context.close();
+        });
+
         await check('chinese locale: message bundle loads on demand', async () => {
             const {context, page, errors} = await newPage(browser);
             await page.addInitScript(() => localStorage.setItem('tw:language', 'zh-cn'));
@@ -149,6 +183,17 @@ const main = async () => {
             await waitForEditor(page);
             const text = await page.evaluate(() => document.body.innerText);
             assert.ok(text.includes('文件') && text.includes('造型'), 'Chinese UI strings missing');
+            // Addon strings (l10n-entries chunks) must load on startup too, not just the editor chrome.
+            await page.waitForFunction(
+                () => Boolean(document.querySelector('.sa-find-bar') || document.querySelector('.sa-mcp-input')),
+                {timeout: 30000}
+            );
+            const sprite = await page.$("[class*='sprite-selector_sprite-wrapper']");
+            assert.ok(sprite, 'sprite item not found');
+            await sprite.click({button: 'right'});
+            const folderItem = await page.waitForSelector('.sa-folders-create-folder', {timeout: 15000});
+            const folderLabel = (await folderItem.innerText()).trim();
+            assert.ok(folderLabel.includes('创建文件夹'), `addon label not localized: ${folderLabel}`);
             assert.equal(errors.length, 0, `console errors: ${errors.join(' | ')}`);
             await context.close();
         });
@@ -191,6 +236,48 @@ const main = async () => {
             assert.ok(result.zhMenu, 'UI strings were not localized');
             assert.ok(result.zhBlocks, 'block toolbox was not localized');
             assert.ok(result.localeChunk, 'zh-cn chunk was not loaded on demand');
+            // Addon messages must reload when the locale changes at runtime.
+            await page.waitForFunction(
+                () => Boolean(document.querySelector('.sa-find-bar') || document.querySelector('.sa-mcp-input')),
+                {timeout: 30000}
+            );
+            const sprite = await page.$("[class*='sprite-selector_sprite-wrapper']");
+            assert.ok(sprite, 'sprite item not found');
+            await sprite.click({button: 'right'});
+            const folderItem = await page.waitForSelector('.sa-folders-create-folder', {timeout: 15000});
+            const folderLabel = (await folderItem.innerText()).trim();
+            assert.ok(folderLabel.includes('创建文件夹'), `addon label not localized after runtime switch: ${folderLabel}`);
+            assert.equal(errors.length, 0, `console errors: ${errors.join(' | ')}`);
+            await context.close();
+        });
+
+        await check('addons settings page: Chinese locale localizes addon names and descriptions', async () => {
+            const {context, page, errors} = await newPage(browser);
+            await page.goto(`${BASE}addons.html?locale=zh-cn`, {waitUntil: 'domcontentloaded', timeout: 90000});
+            await page.waitForSelector("[class*='settings_addon_']", {timeout: 45000});
+            await page.waitForFunction(() => {
+                const el = document.querySelector("[class*='settings_addon-title-text_']");
+                return Boolean(el) && el.textContent.trim() === '调试器';
+            }, {timeout: 30000});
+            await page.waitForFunction(() => !document.getElementById('sa-splash'), {timeout: 15000});
+            const info = await page.evaluate(() => {
+                const clean = value => (value || '').replace(/\s+/g, ' ').trim();
+                return {
+                    lang: document.documentElement.lang,
+                    title: document.title,
+                    splashGone: !document.getElementById('sa-splash'),
+                    names: [...document.querySelectorAll("[class*='settings_addon-title-text_']")].slice(0, 6)
+                        .map(element => clean(element.textContent)),
+                    body: clean(document.body.innerText)
+                };
+            });
+            assert.equal(info.lang, 'zh-cn', `unexpected lang: ${info.lang}`);
+            assert.ok(info.title.includes('插件设置'), `page title not localized: ${info.title}`);
+            assert.ok(info.splashGone, 'splash did not fade out');
+            assert.ok(info.names.includes('调试器'), `addon names not localized: ${info.names.join(', ')}`);
+            assert.ok(info.names.includes('开发者工具'), `developer tools name missing: ${info.names.join(', ')}`);
+            assert.ok(info.body.includes('为编辑器添加了新的菜单选项'), 'addon description not localized');
+            assert.ok(!info.body.includes('Adds new menu options'), 'untranslated English description still present');
             assert.equal(errors.length, 0, `console errors: ${errors.join(' | ')}`);
             await context.close();
         });
